@@ -1,5 +1,42 @@
 # Changelog — FAMMA Core
 
+## 0.3.55 — 2026-11-27 (Audit SEO + GEO, lot 3)
+
+Plugin seul, thème inchangé, aucune case. Base : production 0.3.54
+(réformes du pixel). Codé le 24/11 sous le numéro 0.3.51, jamais envoyé,
+renuméroté après les 0.3.52 à 0.3.54 du pixel. Corrections du lot 3 de l'audit
+du 16/11 (rapport Docs 3jvnSoZtLmxKdSd877sbJX), validées par le
+propriétaire le 24/11 (D3 : nom « FAMMA MINNOU » ; D4 : garder le
+56 261 412 ; D5 : feu vert).
+
+- **Adresse de partage des catégories arabes** (`og:url`) : elle valait
+  `/ar/ar/categorie/…` (404) sur les 6 catégories, parce que l'adresse
+  demandée, déjà préfixée `/ar/`, passait dans `home_url()` que
+  TranslatePress préfixe aussi. Elle est désormais rattachée à l'origine
+  du site seule (`Seo::current_url()`).
+- **Fil d'Ariane des données structurées** : WooCommerce échappe « & »
+  dans tout son JSON-LD (`wc_esc_json()`), d'où « Beauté &amp;amp; Santé ».
+  Le bloc `BreadcrumbList` de WooCommerce est repris
+  (`woocommerce_structured_data_breadcrumblist`), décodé et émis par
+  famma-core dans `wp_footer` (priorité 5) ; WooCommerce n'émet plus le sien.
+  Contenu identique (mêmes noms, mêmes adresses, même ordre).
+- **FAQ balisée de `/ar/faq/`** : les questions et réponses étaient lues en
+  base, donc en français, avec `inLanguage: ar`. Elles passent par
+  `trp_translate()` sur les pages traduites, et reprennent le texte arabe
+  affiché. Les paragraphes d'une même réponse sont séparés par une espace
+  (ils se collaient : « livraison.Le livreur »).
+- **`/ar/llms.txt`** : copie française dont le lien vers le plan du site
+  répondait 404. Redirection 301 vers `/llms.txt`.
+- **Coquille « prix affiché . »** : l'espace saisie avant un point ou une
+  virgule est retirée à la sortie (description, `llms.txt`, schéma). Le
+  texte enregistré en administration n'est pas modifié.
+- **Téléphone** : écrit `+216 56 261 412` dans le schéma `OnlineStore` et
+  dans `llms.txt` (`Seo::international_phone()`). Le réglage n'est pas
+  modifié ; un numéro qui n'est pas tunisien sort tel quel.
+- **Nom de la marque** : nouveau réglage « Autres écritures du nom »
+  (FAMMA → Référencement), vide par défaut, émis en `alternateName` du schéma
+  `OnlineStore`. Le nom principal reste celui du site, « FAMMA MINNOU ».
+
 ## 0.3.54 — 2026-11-26 (Réformes du pixel Meta, lot 59 + C6 + L6)
 
 Plugin seul, thème inchangé. Base : production 0.3.53 (lot 58). La 0.3.51 du
