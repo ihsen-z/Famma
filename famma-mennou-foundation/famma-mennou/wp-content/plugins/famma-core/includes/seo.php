@@ -1024,8 +1024,8 @@ final class Seo {
 	 * Reprend le fil d'Ariane de WooCommerce pour l'émettre nous-mêmes.
 	 *
 	 * WooCommerce passe tout son JSON-LD dans `wc_esc_json()`, qui échappe
-	 * « & » : le nom « Beauté &amp; Santé » enregistré en base sortait en
-	 * « Beauté &amp;amp; Santé ». Décoder le nom ne suffit pas (il resterait
+	 * « & » : le nom « Beauté &amp; Soin » enregistré en base sortait en
+	 * « Beauté &amp;amp; Soin ». Décoder le nom ne suffit pas (il resterait
 	 * « &amp; ») : on retire donc le bloc de WooCommerce et on émet le même
 	 * contenu, décodé, dans `render_breadcrumbs()`.
 	 *

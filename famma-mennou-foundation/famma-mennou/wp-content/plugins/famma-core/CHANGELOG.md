@@ -15,7 +15,7 @@ propriétaire le 24/11 (D3 : nom « FAMMA MINNOU » ; D4 : garder le
   TranslatePress préfixe aussi. Elle est désormais rattachée à l'origine
   du site seule (`Seo::current_url()`).
 - **Fil d'Ariane des données structurées** : WooCommerce échappe « & »
-  dans tout son JSON-LD (`wc_esc_json()`), d'où « Beauté &amp;amp; Santé ».
+  dans tout son JSON-LD (`wc_esc_json()`), d'où « Beauté &amp;amp; Soin ».
   Le bloc `BreadcrumbList` de WooCommerce est repris
   (`woocommerce_structured_data_breadcrumblist`), décodé et émis par
   famma-core dans `wp_footer` (priorité 5) ; WooCommerce n'émet plus le sien.
