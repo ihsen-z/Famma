@@ -1,5 +1,18 @@
 # Changelog — FAMMA Core
 
+## 0.3.57 — 2026-11-28 (plan du site arabe : accueil)
+
+Plugin seul, thème inchangé, aucune case. Base : production 0.3.56
+(`c73b57f`).
+
+- **Accueil `/ar/` dans le plan arabe** (`includes/seo-sitemap-languages.php`) :
+  en production, le convertisseur de TranslatePress rend l'adresse de
+  l'accueil inchangée, donc `/ar/` manquait à `/wp-sitemap-ar-page-1.xml`
+  (9 pages au lieu de 10, constat du 28/11). Quand l'adresse source est
+  l'accueil et que la conversion ne la change pas, elle est construite en
+  `<accueil>/<slug>/` (slug de la langue dans TranslatePress). Toute autre
+  adresse non convertie reste écartée.
+
 ## 0.3.56 — 2026-11-28 (Audit SEO + GEO, lots 4 et 8)
 
 Plugin seul, thème inchangé, aucune case. Base : production 0.3.55

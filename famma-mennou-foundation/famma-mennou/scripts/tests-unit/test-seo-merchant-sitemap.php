@@ -199,6 +199,22 @@ check(
 		),
 	)
 );
+// --- Accueil traduit (0.3.57) ---
+check( 'accueil rendu tel quel : /ar/ construit', L::home_fallback( 'https://qa.invalid/', 'https://qa.invalid/', 'https://qa.invalid/', 'ar' ), 'https://qa.invalid/ar/' );
+check( 'accueil sans barre finale', L::home_fallback( 'https://qa.invalid', 'https://qa.invalid', 'https://qa.invalid/', 'ar' ), 'https://qa.invalid/ar/' );
+check( 'accueil rendu vide : /ar/ construit', L::home_fallback( 'https://qa.invalid/', '', 'https://qa.invalid/', 'ar' ), 'https://qa.invalid/ar/' );
+check( 'accueil déjà converti : inchangé', L::home_fallback( 'https://qa.invalid/', 'https://qa.invalid/ar/', 'https://qa.invalid/', 'ar' ), 'https://qa.invalid/ar/' );
+check( 'autre page non convertie : toujours écartée', L::home_fallback( 'https://qa.invalid/contact/', 'https://qa.invalid/contact/', 'https://qa.invalid/', 'ar' ), 'https://qa.invalid/contact/' );
+check( 'slug vide : pas de construction', L::home_fallback( 'https://qa.invalid/', 'https://qa.invalid/', 'https://qa.invalid/', '/' ), 'https://qa.invalid/' );
+check( 'accueil dans un sous-dossier', L::home_fallback( 'https://qa.invalid/boutique/', 'https://qa.invalid/boutique/', 'https://qa.invalid/boutique/', 'ar' ), 'https://qa.invalid/boutique/ar/' );
+$home_ar = static function ( string $url ): string {
+	return L::home_fallback( $url, $url, 'https://qa.invalid/', 'ar' );
+};
+check(
+	'liste de pages : accueil gardé, page non convertie écartée',
+	L::translate_entries( array( array( 'loc' => 'https://qa.invalid/' ), array( 'loc' => 'https://qa.invalid/contact/' ) ), $home_ar ),
+	array( array( 'loc' => 'https://qa.invalid/ar/' ) )
+);
 check( 'convertisseur vide : rien', L::translate_entries( array( array( 'loc' => 'https://qa.invalid/x/' ) ), static fn(): string => '' ), array() );
 
 echo "RESULT $passed/$total\n";

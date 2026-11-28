@@ -12,7 +12,7 @@
  * donc leurs exclusions (pages de tunnel, comptes), et convertit chaque
  * adresse avec le convertisseur de TranslatePress, déjà utilisé par le
  * réchauffage du cache. Une adresse que la conversion ne change pas n'est
- * pas répétée.
+ * pas répétée, sauf l'accueil, construit en `/<slug>/` (0.3.57).
  *
  * @package Famma\Core
  */
@@ -49,19 +49,53 @@ final class Seo_Sitemap_Languages {
 			return;
 		}
 
-		$conf = (array) $settings->get_settings();
+		$conf  = (array) $settings->get_settings();
+		$slugs = (array) ( $conf['url-slugs'] ?? array() );
 
 		foreach ( self::providers( $conf ) as $name => $language ) {
+			$slug = isset( $slugs[ $language ] ) ? (string) $slugs[ $language ] : $language;
+
 			wp_register_sitemap_provider(
 				$name,
 				new Seo_Sitemap_Language(
 					$name,
-					static function ( string $url ) use ( $converter, $language ): string {
-						return (string) $converter->get_url_for_language( $language, $url, '' );
+					static function ( string $url ) use ( $converter, $language, $slug ): string {
+						return self::home_fallback( $url, (string) $converter->get_url_for_language( $language, $url, '' ), home_url( '/' ), $slug );
 					}
 				)
 			);
 		}
+	}
+
+	/**
+	 * Adresse traduite de l'accueil quand le convertisseur la rend inchangée.
+	 *
+	 * En production, TranslatePress rend l'adresse de l'accueil telle quelle
+	 * (constat du 28/11) : sans ce repli, `/ar/` manquait au plan arabe. Seule
+	 * l'adresse de l'accueil est construite (`<accueil>/<slug>/`, celle des
+	 * liens `hreflang`) ; toute autre adresse non convertie reste écartée.
+	 *
+	 * @param string $source    Adresse de la langue par défaut.
+	 * @param string $converted Adresse rendue par le convertisseur.
+	 * @param string $home      Adresse de l'accueil (`home_url( '/' )`).
+	 * @param string $slug      Slug d'adresse de la langue (ex. `ar`).
+	 * @return string
+	 */
+	public static function home_fallback( string $source, string $converted, string $home, string $slug ): string {
+		$converted = trim( $converted );
+
+		if ( '' !== $converted && $converted !== $source ) {
+			return $converted;
+		}
+
+		$home = rtrim( trim( $home ), '/' );
+		$slug = (string) preg_replace( '/[^A-Za-z0-9_-]/', '', $slug );
+
+		if ( '' === $home || '' === $slug || rtrim( $source, '/' ) !== $home ) {
+			return $converted;
+		}
+
+		return $home . '/' . $slug . '/';
 	}
 
 	/**
