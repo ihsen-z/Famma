@@ -113,6 +113,12 @@ final class Seo_Admin {
 				'type'  => 'textarea',
 				'help'  => __( 'Une écriture par ligne, par exemple le nom en arabe ou le nom court du logo. Google et les assistants IA comprennent ainsi qu’il s’agit de la même boutique. Le nom principal reste celui du site (Réglages > Général).', 'famma-core' ),
 			),
+			array(
+				'key'   => 'product_brand',
+				'label' => __( 'Marque des produits', 'famma-core' ),
+				'type'  => 'text',
+				'help'  => __( 'Marque annoncée à Google sur les fiches produit qui n’ont pas de marque attribuée (Produits > Marques). Une marque attribuée à un produit l’emporte toujours. Laissez vide pour ne rien annoncer.', 'famma-core' ),
+			),
 		);
 	}
 

@@ -1,5 +1,36 @@
 # Changelog — FAMMA Core
 
+## 0.3.56 — 2026-11-28 (Audit SEO + GEO, lots 4 et 8)
+
+Plugin seul, thème inchangé, aucune case. Base : production 0.3.55
+(`a4102dc`). Lots 4 et 8 de l'audit du 16/11 (rapport Docs
+3jvnSoZtLmxKdSd877sbJX), lancés par le propriétaire le 28/11.
+
+- **Livraison dans le schéma produit** (lot 4, `includes/seo-merchant.php`) :
+  chaque offre reçoit `shippingDetails` : 0 TND (§4), Tunisie, et un délai
+  lu dans le réglage « Délai de livraison » (Contenus → Contact). « Livraison
+  en 24 h à 48 h » donne 1 à 2 jours de transport, préparation comptée à 0.
+  Sans délai lisible, pas de `deliveryTime` : rien n'est inventé.
+- **Marque** (lot 4) : nouveau réglage « Marque des produits »
+  (FAMMA → Référencement). Il ne s'applique qu'aux produits sans marque
+  WooCommerce (Produits → Marques), qui l'emporte toujours. Vide par défaut :
+  aucune marque n'est annoncée tant que le propriétaire ne l'a pas saisie.
+- **Politique de retour** (`hasMerchantReturnPolicy`) : non émise, elle
+  attend la décision D8 et la page Retours.
+- **Pages traduites dans le plan du site** (lot 8,
+  `includes/seo-sitemap-languages.php`) : un fournisseur par langue publiée
+  par TranslatePress (`/wp-sitemap-ar-page-1.xml`, `-product-`,
+  `-product_cat-`), inscrit dans l'index `/wp-sitemap.xml`. Il reprend les
+  listes de WordPress (mêmes exclusions) et convertit les adresses avec le
+  convertisseur de TranslatePress, comme le réchauffage du cache.
+- **`llms.txt`** (lot 8) : délai de livraison (« 1 à 2 jours ») et liste des
+  produits publiés avec leur adresse et leur prix réel (« 22,5 à 40 TND »
+  pour les variations, « (indisponible) » en rupture). Une heure de cache
+  LiteSpeed au plus.
+- Tests : `scripts/tests-unit/test-seo-merchant-sitemap.php` (37 cas) ;
+  53 suites unitaires vertes ; phpcs propre ; essai sur le site Local
+  (données produit, plan arabe, `llms.txt`) sans avertissement PHP.
+
 ## 0.3.55 — 2026-11-27 (Audit SEO + GEO, lot 3)
 
 Plugin seul, thème inchangé, aucune case. Base : production 0.3.54

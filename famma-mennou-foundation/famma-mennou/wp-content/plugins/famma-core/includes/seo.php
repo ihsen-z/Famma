@@ -864,6 +864,9 @@ final class Seo {
 		header( 'Content-Type: text/plain; charset=utf-8' );
 		header( 'X-Robots-Tag: noindex' );
 
+		// La liste des produits et leurs prix y figurent : une heure de cache au plus.
+		do_action( 'litespeed_control_set_ttl', HOUR_IN_SECONDS ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- action de LiteSpeed Cache.
+
 		echo self::llms_txt(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Texte brut, non HTML.
 		exit;
 	}
@@ -890,14 +893,26 @@ final class Seo {
 			'- Devise : TND',
 			'- Paiement : à la livraison, en espèces, au moment de la réception',
 			'- Livraison : offerte, incluse dans le prix affiché',
-			'- Langues : français, arabe (derja tunisienne)',
-			'',
-			'## Pages',
-			'',
 		);
+
+		$delay = Seo_Merchant::delay_sentence(
+			Seo_Merchant::parse_delivery_days( Pages_Content::text_in( 'contact', 'delivery_delay', 'fr' ) )
+		);
+
+		if ( '' !== $delay ) {
+			$lines[] = '- Délai de livraison : ' . $delay;
+		}
+
+		$lines = array_merge( $lines, array( '- Langues : français, arabe (derja tunisienne)', '', '## Pages', '' ) );
 
 		foreach ( self::key_pages() as $label => $path ) {
 			$lines[] = sprintf( '- [%s](%s%s)', $label, $home, $path );
+		}
+
+		$products = Seo_Merchant::llms_products();
+
+		if ( array() !== $products ) {
+			$lines = array_merge( $lines, array( '', '## Produits', '' ), $products );
 		}
 
 		$email = self::contact( 'FAMMA_CONTACT_EMAIL' );
