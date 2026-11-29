@@ -225,9 +225,15 @@ function famma_child_home_hero(): void {
 			 * « FAMMA » seul ne décrirait pas la page : la baseline française
 			 * la complète pour les lecteurs d'écran et les moteurs, sans rien
 			 * changer au dessin. C'est le titre que portait l'ancien bloc.
+			 *
+			 * Le nom est isolé de gauche à droite (`dir="ltr"`) : sur la page
+			 * arabe, le « A » animé (inline-block, brique « accueil animé »)
+			 * est un objet neutre pour l'algorithme bidirectionnel, que le sens
+			 * droite-à-gauche plaçait avant « FAMM » : « AFAMM » en
+			 * production le 29/11/2026.
 			 */
 			?>
-			<h1 class="famma-hero2__word">FAMM<span class="famma-hero2__a">A</span><?php echo '' !== $title ? '<span class="screen-reader-text"> — ' . esc_html( $title ) . '</span>' : ''; ?></h1>
+			<h1 class="famma-hero2__word"><span class="famma-hero2__brand" dir="ltr">FAMM<span class="famma-hero2__a">A</span></span><?php echo '' !== $title ? '<span class="screen-reader-text"> — ' . esc_html( $title ) . '</span>' : ''; ?></h1>
 
 			<?php if ( '' !== $slogan[0] ) : ?>
 			<p class="famma-hero2__slogan" lang="ar" dir="rtl">

@@ -23,6 +23,13 @@ le 29/11. Aspect final de l'accueil inchangé.
   même fichier) : sous 800 px, l'intro, les avantages, le bouton et le
   minuteur glissent en place (`famma-nl-nudge`) sans partir de
   `opacity:0`. L'ordinateur garde le fondu `famma-nl-lift`.
+- **« AFAMM » corrigé sur l'accueil arabe** (`inc/home.php`) : avec la
+  brique « accueil animé », le « A » orange du titre est en
+  `inline-block`, donc neutre pour l'algorithme bidirectionnel ; sur la page
+  `/ar/` (droite à gauche), il passait avant « FAMM ». Constaté en
+  production le 29/11. Le nom est maintenant isolé en `dir="ltr"`
+  (`.famma-hero2__brand`), sans autre changement de dessin. Le logo de
+  l'en-tête, sans `inline-block`, s'affichait déjà correctement.
 
 ## 0.3.57 — 2026-11-28 (plan du site arabe : accueil)
 
