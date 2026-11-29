@@ -1,5 +1,29 @@
 # Changelog — FAMMA Core
 
+## Thème famma-child 0.2.32 — 2026-11-29 (vitesse mobile, étapes A et B)
+
+Thème seul, plugin inchangé (0.3.57), aucune case. Base : production
+famma-child 0.2.31 (main `399d9c3`). Étapes A et B de l'audit performance
+du 29/11 (rapport Docs PVbkazBwcGRkKoQRDfX8Se), lancées par le propriétaire
+le 29/11. Aspect final de l'accueil inchangé.
+
+- **Cartes du fond de la pile chargées dès le HTML** (étape A,
+  `inc/home-hero.php`) : les cartes 1 et 2, visibles en éventail à
+  l'ouverture, gardent leur `src` et passent en `loading=eager`,
+  `fetchpriority=low`. Elles n'attendent plus `window.load` (hero.js), qui
+  arrivait après les scripts Meta et Google. Mesure du 29/11 : la carte
+  « Chaussettes gel » devenait l'élément LCP après `load` (PageSpeed mobile :
+  LCP 6,4 s, dont 2 630 ms d'attente avant la requête). Les cartes rangées
+  hors de vue (`out`) et les autres styles de héros restent différés.
+- **Entrée de la pile sans changement de taille** (étape A,
+  `assets/css/new-look-home.css`) : `famma-nl-stack` garde la montée de
+  26 px mais plus le `scale(0.92)`. La carte avant est peinte d'emblée à sa
+  taille finale, plus grande que les cartes du fond.
+- **Texte du premier écran visible d'emblée sur téléphone** (étape B,
+  même fichier) : sous 800 px, l'intro, les avantages, le bouton et le
+  minuteur glissent en place (`famma-nl-nudge`) sans partir de
+  `opacity:0`. L'ordinateur garde le fondu `famma-nl-lift`.
+
 ## 0.3.57 — 2026-11-28 (plan du site arabe : accueil)
 
 Plugin seul, thème inchangé, aucune case. Base : production 0.3.56

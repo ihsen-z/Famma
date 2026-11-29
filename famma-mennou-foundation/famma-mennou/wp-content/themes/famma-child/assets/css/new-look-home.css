@@ -329,7 +329,26 @@ body.famma-nl-home-motion .famma-how .famma-nl-parcel {
 		animation-delay: 720ms;
 	}
 
-	/* La pile arrive en ressort, sans fondu : la photo (LCP) est peinte d'emblée. */
+	/*
+	 * Téléphone : le texte du premier écran ne part plus invisible. Il glisse
+	 * seulement en place et se lit dès le premier affichage (audit
+	 * performance du 29/11/2026, étape B). L'ordinateur garde le fondu.
+	 */
+	@media (max-width: 799.98px) {
+		body.famma-nl-home-motion .famma-hero2__lead,
+		body.famma-nl-home-motion .famma-hero2__perk,
+		body.famma-nl-home-motion .famma-hero2__cta,
+		body.famma-nl-home-motion .famma-hero2__timer {
+			animation-name: famma-nl-nudge;
+		}
+	}
+
+	/*
+	 * La pile arrive en ressort, sans fondu ni changement de taille : la photo
+	 * (LCP) est peinte d'emblée à sa taille finale. Réduite à 92 % pendant
+	 * l'entrée, elle paraissait plus petite que la carte du fond, qui prenait
+	 * sa place d'élément LCP (étape A de l'audit du 29/11/2026).
+	 */
 	body.famma-nl-home-motion .famma-hero2__media--stack {
 		animation: famma-nl-stack 780ms 200ms backwards;
 		animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -557,6 +576,10 @@ body.famma-nl-home-motion .famma-how .famma-nl-parcel {
 	from { opacity: 0; transform: translateY(14px); }
 }
 
+@keyframes famma-nl-nudge {
+	from { transform: translateY(14px); }
+}
+
 @keyframes famma-nl-stack {
-	from { transform: translateY(26px) scale(0.92); }
+	from { transform: translateY(26px); }
 }
