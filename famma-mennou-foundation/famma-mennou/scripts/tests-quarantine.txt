@@ -1,0 +1,8 @@
+# Whole suites known to be red BEFORE the pixel reforms, kept visible but not blocking.
+# Prefer a granular marker inside the suite: a scenario that prints `KNOWN-STALE <label>: <reason>` is shown as KNOWN while the rest of the suite counts.
+# Format: <suite path relative to scripts/> | <reason>. A quarantined suite is still run and
+# reported; it never turns the build red, and the runner says so when it turns green (remove the line then).
+# Adding a line here must be a reviewed decision: it hides a failing suite.
+# Empty again since the C7 rewrite (test-capi-log-masquage and test-capi-normalisation now assert with PASS/FAIL and exit 1 on failure); empty since the JS fix: test-famma-express-v2.js (and its wrapper test-famma-scenarios.js) showed "0 PASS" only because
+# the suite crashed at load (child `php` without mbstring, see tests-js-rapport.md); it now counts 96 PASS and lists its 10
+# stale scenarios one by one as KNOWN-STALE inside the suite (STALE set in test-famma-express-v2.js).

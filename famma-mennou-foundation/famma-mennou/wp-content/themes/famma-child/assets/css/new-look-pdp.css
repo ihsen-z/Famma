@@ -1,0 +1,1452 @@
+/* ============================================================
+   Nouveau look — fiche produit, lot 44 (maquette fiche, v3 du 11/11).
+   Briques `pdp_gallery` (galerie) et `pdp_frame` (cadre). Valable pour
+   toutes les fiches : rien ne dépend d'un produit.
+   Les mouvements sont tous dans `prefers-reduced-motion: no-preference`.
+   ============================================================ */
+
+/* ---------- pdp_gallery : la galerie de la maquette ---------- */
+
+body.famma-nl-pdp-gallery .famma-product .woocommerce-product-gallery > .flex-viewport,
+body.famma-nl-pdp-gallery .famma-product .woocommerce-product-gallery > .woocommerce-product-gallery__wrapper {
+	border-radius: 20px;
+	overflow: hidden;
+	background: var(--famma-surface-media);
+}
+
+body.famma-nl-pdp-gallery .famma-product div.product .famma-media-heading {
+	border-start-start-radius: 20px;
+	border-start-end-radius: 20px;
+}
+
+/* Compteur « 2 / 5 », posé par le script, en bas de la photo. */
+body.famma-nl-pdp-gallery .famma-pdp-count {
+	grid-area: 1 / 1;
+	align-self: end;
+	justify-self: start;
+	z-index: 2;
+	margin: 12px;
+	padding: 3px 10px;
+	border-radius: var(--famma-radius-pill);
+	background: rgba(11, 31, 58, 0.78);
+	color: var(--famma-white);
+	font-size: 12.5px;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.5;
+	pointer-events: none;
+}
+
+/* Flèches sur la photo, seulement avec une souris (le doigt glisse). */
+body.famma-nl-pdp-gallery .famma-product .flex-direction-nav {
+	display: none;
+	grid-area: 1 / 1;
+	align-self: center;
+	margin: 0;
+	padding-inline: 12px;
+}
+
+body.famma-nl-pdp-gallery .famma-product .flex-direction-nav a {
+	border: 0;
+	background: rgba(255, 255, 255, 0.92);
+	color: var(--famma-blue);
+	box-shadow: 0 4px 14px rgba(11, 31, 58, 0.1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	body.famma-nl-pdp-gallery .famma-product .flex-direction-nav a {
+		transition: transform 120ms var(--ease-out, ease);
+	}
+
+	body.famma-nl-pdp-gallery .famma-product .flex-direction-nav a:active {
+		transform: scale(0.92);
+	}
+}
+
+@media (hover: hover) and (pointer: fine) {
+	body.famma-nl-pdp-gallery .famma-product .flex-direction-nav {
+		display: flex;
+	}
+}
+
+@media (min-width: 1000px) {
+	body.famma-nl-pdp-gallery .famma-product div.product div.images .flex-control-thumbs,
+	body.famma-nl-pdp-gallery.rtl .famma-product div.product div.images .flex-control-thumbs {
+		padding-inline: 0;
+	}
+}
+
+/* Vignettes : les autres en retrait, un cadre orange qui glisse (script). */
+body.famma-nl-pdp-gallery .famma-product div.product div.images .flex-control-thumbs {
+	position: relative;
+}
+
+body.famma-nl-pdp-gallery .famma-product div.product div.images .flex-control-thumbs li img {
+	border-radius: 10px;
+	opacity: 0.68;
+	transition: opacity 180ms var(--ease-out, ease);
+}
+
+body.famma-nl-pdp-gallery .famma-product div.product div.images .flex-control-thumbs li img.flex-active {
+	opacity: 1;
+}
+
+body.famma-nl-pdp-gallery .famma-product div.product div.images .flex-control-thumbs.famma-pdp-ind-on li img.flex-active {
+	border-color: transparent;
+}
+
+/* Coordonnées physiques voulues : le script le déplace d'autant que la
+   vignette active, mesurée depuis le coin haut gauche, en arabe aussi. */
+body.famma-nl-pdp-gallery .famma-pdp-ind {
+	position: absolute;
+	top: 0;
+	left: 0;
+	border: 2.5px solid var(--famma-orange);
+	border-radius: 10px;
+	pointer-events: none;
+}
+
+/* Zoom qui suit la souris (script, souris seulement). */
+body.famma-nl-pdp-gallery .famma-product .woocommerce-product-gallery__image {
+	overflow: hidden;
+}
+
+body.famma-nl-pdp-gallery .famma-product .woocommerce-product-gallery__image img {
+	transform-origin: var(--famma-ox, 50%) var(--famma-oy, 50%);
+	transform: scale(var(--famma-z, 1));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	body.famma-nl-pdp-gallery .famma-pdp-ind {
+		transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+		transition-timing-function: linear(0, 0.06 3%, 0.22 7%, 0.55 14%, 0.86 22%, 1.04 30%, 1.09 36%, 1.07 44%, 1.01 58%, 0.99 72%, 1);
+	}
+
+	body.famma-nl-pdp-gallery .famma-product .woocommerce-product-gallery__image img {
+		transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1);
+	}
+
+	/* Arrivée : la photo s'ouvre, puis les infos montent l'une après l'autre. */
+	body.famma-nl-pdp-gallery .famma-product div.product .famma-media-stage {
+		animation: famma-pdp-gal 900ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+	}
+
+	body.famma-nl-pdp-gallery .famma-product div.product .summary > * {
+		animation: famma-pdp-lift 560ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+		animation-delay: 180ms;
+	}
+
+	body.famma-nl-pdp-gallery .famma-product div.product .summary > :nth-child(2) { animation-delay: 250ms; }
+	body.famma-nl-pdp-gallery .famma-product div.product .summary > :nth-child(3) { animation-delay: 320ms; }
+	body.famma-nl-pdp-gallery .famma-product div.product .summary > :nth-child(4) { animation-delay: 390ms; }
+	body.famma-nl-pdp-gallery .famma-product div.product .summary > :nth-child(5) { animation-delay: 460ms; }
+	body.famma-nl-pdp-gallery .famma-product div.product .summary > :nth-child(n+6) { animation-delay: 530ms; }
+}
+
+@keyframes famma-pdp-gal {
+	from { clip-path: inset(8% 8% 8% 8% round 40px); transform: scale(0.97); opacity: 0.4; }
+	to { clip-path: inset(0 round 20px); transform: none; opacity: 1; }
+}
+
+@keyframes famma-pdp-lift {
+	from { opacity: 0; transform: translateY(14px); }
+}
+
+/* ---------- pdp_frame : le cadre de la maquette ---------- */
+
+/* Fil d'Ariane : séparateurs aérés ; sur téléphone, sans le nom du produit. */
+body.famma-nl-pdp-frame .famma-product .woocommerce-breadcrumb {
+	display: flex;
+	flex-wrap: nowrap;
+	gap: 8px;
+	min-inline-size: 0;
+	font-size: 12.5px;
+}
+
+/* Une seule ligne : une étape trop longue se termine par des points. */
+body.famma-nl-pdp-frame .famma-crumb {
+	overflow: hidden;
+	min-inline-size: 0;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+body.famma-nl-pdp-frame .famma-crumb-sep {
+	flex: none;
+	opacity: 0.5;
+}
+
+@media (max-width: 639px) {
+	body.famma-nl-pdp-frame .famma-product .woocommerce-breadcrumb > .famma-crumb:last-child,
+	body.famma-nl-pdp-frame .famma-product .woocommerce-breadcrumb > .famma-crumb-sep:nth-last-child(2) {
+		display: none;
+	}
+}
+
+/* Titres de section entre deux traits orange. */
+body.famma-nl-pdp-frame .famma-product .related > h2,
+body.famma-nl-pdp-frame .famma-product .upsells > h2,
+.famma-product .famma-pdp-title {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: clamp(10px, 2vw, 18px);
+	margin-block: clamp(44px, 7vw, 72px) 26px;
+	color: var(--famma-blue);
+	font-size: clamp(21px, 2.4vw, 26px);
+	font-weight: var(--fw-semibold, 600);
+	line-height: 1.3;
+	text-align: center;
+	text-wrap: balance;
+}
+
+body.famma-nl-pdp-frame .famma-product .related > h2::before,
+body.famma-nl-pdp-frame .famma-product .related > h2::after,
+body.famma-nl-pdp-frame .famma-product .upsells > h2::before,
+body.famma-nl-pdp-frame .famma-product .upsells > h2::after,
+.famma-product .famma-pdp-title::before,
+.famma-product .famma-pdp-title::after {
+	content: "";
+	flex: none;
+	inline-size: clamp(22px, 4vw, 44px);
+	block-size: 3px;
+	background: var(--famma-orange);
+}
+
+/* Carte WhatsApp : verte, l'icône seule, sans flèche. */
+body.famma-nl-pdp-frame .famma-product .famma-wa-card {
+	gap: 12px;
+	padding: 12px 14px;
+	border-color: #D8EFDF;
+	border-radius: 12px;
+	background: #F3FBF5;
+	color: #0B1F3A;
+}
+
+body.famma-nl-pdp-frame .famma-product .famma-wa-card__mark {
+	inline-size: 24px;
+	block-size: 24px;
+	background: none;
+	color: #157A45;
+}
+
+body.famma-nl-pdp-frame .famma-product .famma-wa-card__mark svg {
+	inline-size: 24px;
+	block-size: 24px;
+}
+
+body.famma-nl-pdp-frame .famma-product .famma-wa-card__title {
+	font-weight: var(--fw-semibold, 600);
+}
+
+body.famma-nl-pdp-frame .famma-product .famma-wa-card__chevron {
+	display: none;
+}
+
+/* Trois produits similaires : le premier en grand sur téléphone. */
+body.famma-nl-pdp-frame .famma-product .related ul.products {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+	max-inline-size: 960px;
+	margin-inline: auto;
+}
+
+@media (max-width: 759px) {
+	body.famma-nl-pdp-frame .famma-product .related ul.products > li:first-child {
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
+		align-items: stretch;
+	}
+
+	body.famma-nl-pdp-frame .famma-product .related ul.products > li:first-child > a:first-of-type img {
+		block-size: 100%;
+		aspect-ratio: auto;
+		object-fit: cover;
+	}
+}
+
+@media (min-width: 760px) {
+	body.famma-nl-pdp-frame .famma-product .related ul.products {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 16px;
+	}
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	body.famma-nl-pdp-frame .famma-product .related ul.products > li {
+		transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 420ms cubic-bezier(0.23, 1, 0.32, 1);
+	}
+
+	body.famma-nl-pdp-frame .famma-product .related ul.products > li:hover {
+		transform: translateY(-5px);
+		box-shadow: 0 8px 24px rgba(11, 31, 58, 0.14);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+	/* Logo : clignement, antenne, étincelles (mêmes gestes que l'accueil). */
+	body.famma-nl-pdp-frame .famma-lockup__mark rect {
+		transform-box: fill-box;
+		transform-origin: center;
+		animation: famma-pdp-blink 7s infinite;
+	}
+
+	body.famma-nl-pdp-frame .famma-lockup__mark > path:nth-of-type(2),
+	body.famma-nl-pdp-frame .famma-lockup__mark > circle {
+		transform-box: view-box;
+		transform-origin: 54px 28px;
+		animation: famma-pdp-antenna 7s infinite;
+	}
+
+	body.famma-nl-pdp-frame .famma-lockup__mark g path {
+		transform-box: fill-box;
+		transform-origin: center;
+		animation: famma-pdp-twinkle 3.4s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+	}
+
+	body.famma-nl-pdp-frame .famma-lockup__mark g path:nth-child(2) { animation-delay: 0.25s; }
+	body.famma-nl-pdp-frame .famma-lockup__mark g path:nth-child(3) { animation-delay: 0.5s; }
+}
+
+/* Liés au défilement : CSS seul, navigateurs récents ; les autres voient tout. */
+@supports (animation-timeline: scroll()) {
+	@media (prefers-reduced-motion: no-preference) {
+		body.famma-nl-pdp-frame::before {
+			content: "";
+			position: fixed;
+			inset-block-start: var(--wp-admin--admin-bar--height, 0px);
+			inset-inline: 0;
+			z-index: calc(var(--z-header, 400) + 1);
+			block-size: 3px;
+			background: var(--famma-orange);
+			transform: scaleX(0);
+			transform-origin: left center;
+			pointer-events: none;
+			animation: famma-pdp-progress linear both;
+			animation-timeline: scroll(root);
+		}
+
+		[dir="rtl"] body.famma-nl-pdp-frame::before {
+			transform-origin: right center;
+		}
+	}
+}
+
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		body.famma-nl-pdp-frame .famma-product .related > h2::before,
+		body.famma-nl-pdp-frame .famma-product .related > h2::after,
+		.famma-product .famma-pdp-title::before,
+		.famma-product .famma-pdp-title::after {
+			animation: famma-pdp-stretch linear both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 90%;
+		}
+
+		body.famma-nl-pdp-frame .famma-product .related ul.products > li {
+			animation: famma-pdp-pop linear both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 70%;
+		}
+	}
+}
+
+@keyframes famma-pdp-progress { to { transform: scaleX(1); } }
+@keyframes famma-pdp-stretch { from { transform: scaleX(0); } }
+@keyframes famma-pdp-pop { from { opacity: 0; transform: translateY(16px) scale(0.94); } }
+@keyframes famma-pdp-blink { 0%, 91%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.12); } }
+@keyframes famma-pdp-antenna { 0%, 88%, 100% { transform: rotate(0); } 91% { transform: rotate(-9deg); } 94% { transform: rotate(7deg); } 97% { transform: rotate(-3deg); } }
+@keyframes famma-pdp-twinkle { 0%, 70%, 100% { opacity: 1; transform: scale(1); } 82% { opacity: 0.25; transform: scale(0.55); } }
+
+/* ---------- pdp_pay : « Quand payez-vous ? » (lot 45) ---------- */
+
+/* Bande pleine largeur sans débordement : le fond déborde par une ombre, la
+   découpe garde la page sans barre de défilement horizontale. */
+.famma-product .famma-pay {
+	--famma-band: #0B1F3A;
+	position: relative;
+	margin-block: clamp(40px, 7vw, 72px) 0;
+	padding-block: clamp(48px, 8vw, 84px);
+	background: var(--famma-band);
+	box-shadow: 0 0 0 100vmax var(--famma-band);
+	clip-path: inset(0 -100vmax);
+	color: var(--famma-white);
+}
+
+@media (min-width: 1000px) {
+	.famma-product div.product > .famma-pay,
+	.famma-product div.product > .famma-dts {
+		grid-column: 1 / -1;
+	}
+}
+
+.famma-pay__wrap {
+	max-inline-size: 960px;
+	margin-inline: auto;
+}
+
+.famma-product .famma-pay__title {
+	margin: 0;
+	color: var(--famma-white);
+	font-size: clamp(26px, 4vw, 40px);
+	font-weight: var(--fw-bold, 700);
+	line-height: 1.25;
+	text-wrap: balance;
+}
+
+.famma-pay__meter {
+	position: sticky;
+	inset-block-start: calc(var(--famma-header-h, 72px) + 6px);
+	z-index: 4;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-block-start: 22px;
+	padding: 12px 16px;
+	border: 1px solid var(--famma-overlay-line);
+	border-radius: var(--famma-radius);
+	background: #12315C;
+	/* Le tampon du montant (×1,6) reste dans le compteur, jamais hors page. */
+	overflow: clip;
+}
+
+body.famma-nl-pdp-pay .famma-ledger {
+	overflow: clip;
+}
+
+.famma-pay__meter small {
+	font-size: 12.5px;
+	color: var(--famma-on-dark);
+}
+
+.famma-pay__sum {
+	color: var(--famma-orange);
+	font-size: clamp(28px, 5vw, 38px);
+	font-weight: var(--fw-bold, 700);
+	font-variant-numeric: tabular-nums;
+	line-height: 1.1;
+	white-space: nowrap;
+}
+
+.famma-pay__sum .woocommerce-Price-amount,
+.famma-pay__paid .woocommerce-Price-amount {
+	color: inherit;
+}
+
+.famma-pay__road {
+	position: relative;
+	margin-block-start: 30px;
+}
+
+/* Route, trait orange et colis : posés par le script (sinon cachés). Les
+   coordonnées sont physiques : le script mesure depuis le coin haut gauche. */
+.famma-pay__base,
+.famma-pay__fill,
+.famma-pay__parcel {
+	display: none;
+	position: absolute;
+	top: 0;
+	left: 0;
+	pointer-events: none;
+}
+
+.famma-pay.is-live .famma-pay__base,
+.famma-pay.is-live .famma-pay__fill {
+	display: block;
+}
+
+.famma-pay__base {
+	background: repeating-linear-gradient(var(--famma-ang, 180deg), rgba(255, 255, 255, 0.34) 0 8px, transparent 8px 16px);
+}
+
+.famma-pay__fill {
+	background: var(--famma-orange);
+	transform: scale(0);
+}
+
+.famma-pay.is-live .famma-pay__parcel {
+	z-index: 3;
+	display: grid;
+	place-items: center;
+	inline-size: 44px;
+	block-size: 44px;
+	margin: -22px 0 0 -22px;
+	border-radius: 12px;
+	background: var(--famma-white);
+	color: var(--famma-blue);
+	box-shadow: var(--elev-2);
+	transition: opacity var(--dur-slide, 420ms);
+}
+
+.famma-pay__parcel svg {
+	inline-size: 24px;
+	block-size: 24px;
+}
+
+.famma-pay.is-arrived .famma-pay__parcel {
+	opacity: 0;
+}
+
+.famma-product .famma-pay__stops {
+	position: relative;
+	display: grid;
+	gap: 64px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.famma-product .famma-pay__stop {
+	display: grid;
+	grid-template-columns: 48px minmax(0, 1fr);
+	gap: 16px;
+	align-items: start;
+	margin: 0;
+}
+
+.famma-pay__node {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	place-items: center;
+	inline-size: 48px;
+	block-size: 48px;
+	border: 2px solid rgba(255, 255, 255, 0.4);
+	border-radius: 50%;
+	background: var(--famma-band);
+	font-weight: var(--fw-semibold, 600);
+}
+
+.famma-pay__node > * {
+	grid-area: 1 / 1;
+}
+
+.famma-pay__check {
+	inline-size: 24px;
+	block-size: 24px;
+	color: var(--famma-blue);
+	opacity: 0;
+}
+
+/* Sans script, toutes les étapes sont cochées : rien n'est caché. */
+.famma-pay:not(.is-live) .famma-pay__node,
+.famma-pay__stop.is-on .famma-pay__node {
+	border-color: var(--famma-orange);
+	background: var(--famma-orange);
+	transform: scale(1.06);
+}
+
+.famma-pay:not(.is-live) .famma-pay__num,
+.famma-pay__stop.is-on .famma-pay__num {
+	opacity: 0;
+}
+
+.famma-pay:not(.is-live) .famma-pay__check,
+.famma-pay__stop.is-on .famma-pay__check {
+	opacity: 1;
+}
+
+.famma-product .famma-pay__step p {
+	margin: 0;
+	color: var(--famma-white);
+	font-size: 15.5px;
+	font-weight: var(--fw-medium, 500);
+	line-height: 1.45;
+}
+
+.famma-pay__step strong {
+	font-weight: var(--fw-bold, 700);
+}
+
+.famma-pay__paid {
+	display: inline-block;
+	margin-block-start: 6px;
+	padding: 2px 10px;
+	border-radius: var(--famma-radius-pill);
+	background: var(--famma-overlay-soft);
+	font-size: 12.5px;
+	font-variant-numeric: tabular-nums;
+}
+
+.famma-product .famma-pay__cta {
+	margin: 32px 0 0;
+}
+
+.famma-product .famma-pay__btn.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-block-size: 52px;
+	padding-inline: 32px;
+	border-radius: var(--famma-radius-pill);
+	background: var(--famma-orange);
+	color: var(--famma-on-orange);
+	font-weight: var(--fw-semibold, 600);
+}
+
+@media (min-width: 800px) {
+	.famma-product .famma-pay__stops {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 24px;
+	}
+
+	.famma-product .famma-pay__stop {
+		grid-template-columns: minmax(0, 1fr);
+		justify-items: center;
+		gap: 14px;
+		text-align: center;
+	}
+
+	.famma-product .famma-pay__step p {
+		max-inline-size: 260px;
+	}
+
+	.famma-product .famma-pay__cta {
+		text-align: center;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.famma-pay__node {
+		transition: background-color var(--dur-slide, 420ms), border-color var(--dur-slide, 420ms), transform var(--dur-slide, 420ms) cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+
+	.famma-pay__num,
+	.famma-pay__check {
+		transition: opacity var(--dur-base, 180ms);
+	}
+
+	.famma-pay.is-arrived .famma-pay__sum {
+		animation: famma-pdp-stamp 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+
+	/* Bande « 0 DT » : ses zéros s'impriment à l'arrivée sur la fiche. */
+	body.famma-nl-pdp-pay .famma-ledger__row.is-zero dd {
+		animation: famma-pdp-stamp 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 700ms backwards;
+	}
+
+	body.famma-nl-pdp-pay .famma-ledger__row.is-zero ~ .famma-ledger__row.is-zero dd {
+		animation-delay: 860ms;
+	}
+}
+
+/* La bande s'ouvre en arrivant, de carte arrondie à pleine largeur. */
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.famma-product .famma-pay {
+			animation: famma-pdp-band linear both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 60%;
+		}
+	}
+}
+
+@keyframes famma-pdp-band {
+	from { clip-path: inset(0 max(12px, 3vw) round 24px); }
+	to { clip-path: inset(0 -100vmax round 0); }
+}
+
+@keyframes famma-pdp-stamp {
+	0% { opacity: 0; transform: scale(1.6) rotate(-8deg); }
+	60% { opacity: 1; transform: scale(0.94) rotate(1deg); }
+	100% { transform: none; }
+}
+
+/* ---------- pdp_details : « Tout savoir avant de commander » (lot 45) ---------- */
+
+/* Toute la largeur, 860 px au plus : marges auto dans une grille = largeur du contenu sinon. */
+.famma-product .famma-dts {
+	inline-size: 100%;
+	max-inline-size: 860px;
+	margin-inline: auto;
+}
+
+.famma-product .famma-dts__intro {
+	margin-block-end: 18px;
+	color: var(--famma-text-prose);
+	scroll-margin-block-start: calc(var(--famma-header-h, 72px) + 16px);
+}
+
+.famma-dts__list {
+	display: grid;
+	gap: 10px;
+}
+
+.famma-product .famma-dts__item {
+	overflow: hidden;
+	border: 1px solid var(--famma-line);
+	border-radius: var(--famma-radius);
+	background: var(--famma-white);
+	scroll-margin-block-start: calc(var(--famma-header-h, 72px) + 16px);
+}
+
+.famma-product .famma-dts__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	min-block-size: 56px;
+	padding: 12px 18px;
+	color: var(--famma-blue);
+	font-weight: var(--fw-semibold, 600);
+	list-style: none;
+	cursor: pointer;
+}
+
+.famma-product .famma-dts__head::-webkit-details-marker {
+	display: none;
+}
+
+.famma-product .famma-dts__head:focus-visible {
+	outline: 2px solid var(--famma-orange);
+	outline-offset: -2px;
+}
+
+.famma-dts__chev {
+	flex: none;
+	inline-size: 20px;
+	block-size: 20px;
+	color: var(--famma-accent-text);
+}
+
+.famma-dts__item[open] .famma-dts__chev {
+	transform: rotate(180deg);
+}
+
+.famma-product .famma-dts__body {
+	display: grid;
+	gap: 12px;
+	padding: 0 18px 18px;
+	color: var(--famma-text-prose);
+	font-size: 15px;
+}
+
+/* Le titre de l'onglet est déjà sur le volet : pas de second titre dessous. */
+.famma-product .famma-dts__item[id^="tab-"]:not(#tab-description, #tab-famma_faq) .famma-dts__body > :first-child:is(h2, h3) {
+	display: none;
+}
+
+.famma-product .famma-dts__body > * {
+	margin: 0;
+}
+
+.famma-product .famma-dts__body img {
+	inline-size: min(100%, 420px);
+	block-size: auto;
+	border-radius: var(--famma-radius);
+}
+
+.famma-product .famma-dts__body :is(ul, ol) {
+	display: grid;
+	gap: 6px;
+	padding-inline-start: 20px;
+}
+
+.famma-product .famma-dts__body [dir="rtl"],
+.rtl .famma-product .famma-dts__body {
+	line-height: 1.85;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.famma-dts__chev {
+		transition: transform var(--dur-slide, 420ms) cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+
+	.famma-product .famma-dts {
+		interpolate-size: allow-keywords;
+	}
+
+	.famma-product .famma-dts__item::details-content {
+		block-size: 0;
+		overflow: clip;
+		transition: block-size var(--dur-slide, 420ms) var(--ease-drawer, ease), content-visibility var(--dur-slide, 420ms) allow-discrete;
+	}
+
+	.famma-product .famma-dts__item[open]::details-content {
+		block-size: auto;
+	}
+}
+
+/* ---------- pdp_story : récit en bande marine (lot 46) ---------- */
+
+/* Même bande pleine largeur que « Quand payez-vous ? », sans défilement
+   horizontal. Sans script, tout le texte est blanc d'un coup. */
+.famma-product .famma-story {
+	--famma-band: #0B1F3A;
+	margin-block: clamp(40px, 6vw, 64px) 0;
+	padding-block: clamp(48px, 8vw, 88px);
+	background: var(--famma-band);
+	box-shadow: 0 0 0 100vmax var(--famma-band);
+	clip-path: inset(0 -100vmax);
+	color: var(--famma-white);
+}
+
+@media (min-width: 1000px) {
+	.famma-product div.product > .famma-story,
+	.famma-product div.product > .famma-ana {
+		grid-column: 1 / -1;
+	}
+}
+
+.famma-story__wrap {
+	max-inline-size: 860px;
+	margin-inline: auto;
+}
+
+.famma-product .famma-story__txt {
+	margin: 0;
+	color: var(--famma-white);
+	font-size: clamp(23px, 3.6vw, 38px);
+	font-weight: var(--fw-semibold, 600);
+	line-height: 1.75;
+}
+
+.famma-story[lang="ar"] .famma-story__txt {
+	font-family: var(--famma-font-ar);
+}
+
+.famma-story__hot {
+	color: var(--famma-orange);
+}
+
+/* Lecture au défilement : posée par le script, jamais en mouvement réduit. */
+.famma-story__txt.is-scrub .famma-story__w {
+	color: #7F8EA6;
+	transition: color 340ms linear;
+}
+
+.famma-story__txt.is-scrub .famma-story__w.is-on {
+	color: var(--famma-white);
+}
+
+.famma-story__txt.is-scrub .famma-story__hot .famma-story__w.is-on {
+	color: var(--famma-orange);
+}
+
+.famma-story__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-block-start: 28px;
+}
+
+.famma-product .famma-story__chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-block-size: 48px;
+	padding: 8px 16px;
+	border: 1px solid rgba(255, 255, 255, 0.28);
+	border-radius: var(--famma-radius-pill);
+	background: transparent;
+	color: var(--famma-white);
+	font: inherit;
+	font-size: 15px;
+	line-height: 1.3;
+	cursor: pointer;
+}
+
+.famma-story__chip .famma-icon {
+	inline-size: 19px;
+	block-size: 19px;
+	flex: none;
+}
+
+.famma-product .famma-story__chip[aria-pressed="true"] {
+	border-color: var(--famma-orange);
+	background: var(--famma-orange);
+	color: var(--famma-on-orange);
+	font-weight: var(--fw-semibold, 600);
+}
+
+.famma-product .famma-story__chip:focus-visible {
+	outline: 2px solid var(--famma-white);
+	outline-offset: 2px;
+}
+
+.famma-story__echo {
+	min-block-size: 32px;
+	margin-block: 20px 0;
+	color: var(--famma-on-dark);
+	font-size: clamp(16px, 2vw, 19px);
+}
+
+.famma-story__echo b {
+	color: var(--famma-orange);
+	font-weight: var(--fw-semibold, 600);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.famma-product .famma-story__chip {
+		transition: background-color 200ms, color 200ms, border-color 200ms, transform 120ms;
+	}
+
+	.famma-product .famma-story__chip:active {
+		transform: scale(0.96);
+	}
+
+	.famma-story__echo.is-new {
+		animation: famma-pdp-echo 340ms cubic-bezier(0.23, 1, 0.32, 1);
+	}
+
+	.famma-story__chip[aria-pressed="true"] .famma-icon {
+		animation: famma-pdp-chip 480ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+}
+
+@keyframes famma-pdp-echo { from { opacity: 0; transform: translateY(8px); } }
+@keyframes famma-pdp-chip { from { transform: scale(0.6) rotate(-14deg); } }
+
+/* ---------- pdp_anatomy : « Ce qu'il y a dedans » (lot 46) ---------- */
+
+.famma-product .famma-ana {
+	margin-block: clamp(40px, 6vw, 64px) 0;
+}
+
+.famma-ana__grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 18px;
+	margin-block-start: 26px;
+}
+
+.famma-ana__sticky {
+	position: sticky;
+	inset-block-start: calc(var(--famma-header-h, 64px) + 4px);
+	z-index: 2;
+	display: grid;
+	justify-items: center;
+	padding-block: 8px;
+	background: var(--famma-bg, #fff);
+}
+
+.famma-ana__stage {
+	position: relative;
+	overflow: hidden;
+	inline-size: min(100%, 280px);
+	aspect-ratio: 1;
+	border-radius: var(--famma-radius-lg);
+	background: var(--famma-surface-media);
+	box-shadow: 0 8px 24px rgba(11, 31, 58, 0.14);
+}
+
+.famma-ana__cam {
+	position: absolute;
+	inset: 0;
+}
+
+.famma-product .famma-ana__img {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+}
+
+/* La photo n'est jamais retournée : repères en gauche/haut physiques. */
+.famma-ana__spot {
+	position: absolute;
+	left: var(--x);
+	top: var(--y);
+	display: grid;
+	place-items: center;
+	inline-size: 24px;
+	block-size: 24px;
+	margin: -12px 0 0 -12px;
+	border-radius: 50%;
+	background: var(--famma-white);
+	color: var(--famma-ink, #0B1F3A);
+	font-size: 11px;
+	font-weight: var(--fw-bold, 700);
+	box-shadow: 0 2px 8px rgba(11, 31, 58, 0.12);
+}
+
+.famma-ana__spot.is-on {
+	background: var(--famma-orange);
+	color: var(--famma-on-orange);
+}
+
+.famma-ana__spot.is-on::after {
+	content: "";
+	position: absolute;
+	inset: -6px;
+	border: 2px solid var(--famma-orange);
+	border-radius: 50%;
+}
+
+.famma-product .famma-ana__list {
+	display: grid;
+	gap: 26vh;
+	margin: 0;
+	padding: 0 0 18vh;
+	list-style: none;
+}
+
+.famma-product .famma-ana__list[lang="ar"] {
+	font-family: var(--famma-font-ar);
+}
+
+.famma-product .famma-ana__item {
+	display: grid;
+	grid-template-columns: 32px minmax(0, 1fr);
+	gap: 12px;
+	align-items: start;
+	margin: 0;
+	padding: 16px;
+	border: 1px solid var(--famma-line);
+	border-radius: var(--famma-radius);
+	background: var(--famma-white);
+	font-size: 15px;
+	line-height: 1.8;
+}
+
+.famma-ana__item p {
+	margin: 0;
+}
+
+.famma-ana__n {
+	display: grid;
+	place-items: center;
+	inline-size: 32px;
+	block-size: 32px;
+	border-radius: 50%;
+	background: var(--famma-surface-icon);
+	font-size: 13px;
+	font-weight: var(--fw-bold, 700);
+	direction: ltr;
+}
+
+.famma-ana__item.is-on {
+	border-color: var(--famma-orange);
+	box-shadow: 0 2px 10px rgba(11, 31, 58, 0.08);
+}
+
+.famma-ana__item.is-on .famma-ana__n {
+	background: var(--famma-orange);
+	color: var(--famma-on-orange);
+}
+
+@media (min-width: 860px) {
+	.famma-ana__grid {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 40px;
+		align-items: start;
+	}
+
+	.famma-ana__sticky {
+		inset-block-start: calc(var(--famma-header-h, 72px) + 20px);
+		padding: 0;
+		background: none;
+	}
+
+	.famma-ana__stage {
+		inline-size: 100%;
+	}
+
+	.famma-product .famma-ana__list {
+		gap: 30vh;
+		padding-block: 14vh 22vh;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.famma-ana__cam {
+		transition: transform 900ms cubic-bezier(0.23, 1, 0.32, 1);
+	}
+
+	.famma-ana__spot {
+		transition: background-color 200ms, transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+
+	.famma-ana__spot.is-on {
+		transform: scale(0.9);
+	}
+
+	.famma-ana__spot.is-on::after {
+		animation: famma-pdp-ring 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+	}
+
+	.famma-ana__item {
+		transition: border-color 200ms, box-shadow 200ms;
+	}
+}
+
+@keyframes famma-pdp-ring { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.6); opacity: 0; } }
+
+/* ---------- pdp_buy : boîte d'achat « taille d'abord » (lot 47) ---------- */
+
+/* Les pièces ne servent qu'une fois rangées par le script : sans lui, le
+   formulaire reste ouvert comme avant. `is-closed` / `is-open` sont posés
+   par le script, jamais par le serveur. */
+.famma-express__form.is-closed > fieldset.famma-express__group,
+.famma-express__form.is-closed > .famma-express__notices,
+.famma-express__form.is-closed > .famma-express__actions,
+.famma-express__form.is-closed > .famma-express__legal,
+.famma-express__form.is-open > .famma-buy__cta,
+.famma-express__form.is-open > .famma-buy__after {
+	display: none;
+}
+
+.famma-buy__pg {
+	display: grid;
+	gap: 8px;
+	margin-block-end: 14px;
+}
+
+.famma-product .famma-buy__pg-t {
+	margin: 0;
+	color: var(--famma-blue);
+	font-size: 14px;
+	font-weight: var(--fw-semibold, 600);
+	line-height: 1.4;
+}
+
+.famma-buy__pg-b {
+	display: block;
+	overflow: hidden;
+	block-size: 6px;
+	border-radius: var(--famma-radius-pill);
+	background: var(--famma-line);
+}
+
+.famma-buy__pg-b i {
+	display: block;
+	block-size: 100%;
+	background: var(--famma-orange);
+	transform: scaleX(0.25);
+	transform-origin: left center;
+}
+
+[dir="rtl"] .famma-buy__pg-b i {
+	transform-origin: right center;
+}
+
+.famma-product .famma-buy__cta {
+	margin: 16px 0 0;
+}
+
+.famma-product .famma-buy__open {
+	position: relative;
+	overflow: hidden;
+	inline-size: 100%;
+	min-block-size: 56px;
+}
+
+.famma-product .famma-buy__after {
+	margin: 10px 0 0;
+	color: var(--famma-text-2);
+	font-size: 13.5px;
+	line-height: 1.5;
+	text-align: center;
+}
+
+/* Taille choisie : pastille orange qui glisse sous le choix (posée par le script). */
+.famma-express__form:is(.is-closed, .is-open) .famma-express__size-options {
+	position: relative;
+}
+
+.famma-buy__ind {
+	position: absolute;
+	inset-block-start: 0;
+	left: 0; /* Translation physique, mesurée par le script : pas de propriété logique ici. */
+	z-index: 0;
+	border-radius: var(--famma-radius-sm, 8px);
+	background: var(--famma-orange);
+	opacity: 0;
+	pointer-events: none;
+}
+
+.famma-express__form:is(.is-closed, .is-open) .famma-express__size {
+	z-index: 1;
+}
+
+.famma-express__form:is(.is-closed, .is-open) .famma-express__size input:checked + .famma-express__size-text {
+	border-color: var(--famma-orange);
+	background: transparent;
+	box-shadow: none;
+	color: var(--famma-on-orange);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.famma-buy__pg-b i {
+		transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+
+	.famma-buy__ind {
+		transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1), width 420ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 200ms;
+	}
+
+	.famma-buy__pg-t.is-pop {
+		animation: famma-pdp-echo 280ms cubic-bezier(0.23, 1, 0.32, 1);
+	}
+
+	.famma-express__size-options.is-nudge {
+		animation: famma-pdp-shake 360ms;
+	}
+
+	/* Un seul reflet, jamais en boucle. */
+	.famma-buy__open.is-shine::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+		transform: translateX(-120%);
+		animation: famma-pdp-shine 900ms ease-out 1 forwards;
+		pointer-events: none;
+	}
+
+	.famma-express__form.is-open > fieldset.famma-express__group {
+		animation: famma-pdp-reveal 420ms cubic-bezier(0.23, 1, 0.32, 1);
+	}
+
+	.famma-express__form.is-open .famma-express__grid > * {
+		animation: famma-pdp-reveal 420ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+	}
+
+	.famma-express__form.is-open .famma-express__grid > :nth-child(2) {
+		animation-delay: 70ms;
+	}
+
+	.famma-express__form.is-open .famma-express__grid > :nth-child(3) {
+		animation-delay: 140ms;
+	}
+}
+
+@keyframes famma-pdp-shake { 25% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+@keyframes famma-pdp-shine { to { transform: translateX(120%); } }
+@keyframes famma-pdp-reveal { from { opacity: 0; transform: translateY(12px); } }
+
+/* ---------- pdp_form : coches vertes, sans bouton panier (lot 47) ---------- */
+
+body.famma-nl-pdp-form .famma-express__cart {
+	display: none;
+}
+
+body.famma-nl-pdp-form .famma-express__field.is-good > label::after {
+	content: "";
+	display: inline-block;
+	inline-size: 18px;
+	block-size: 18px;
+	margin-inline-start: 6px;
+	vertical-align: -3px;
+	border-radius: 50%;
+	background: var(--famma-success) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+
+body.famma-nl-pdp-form .famma-express__total {
+	display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	body.famma-nl-pdp-form .famma-express__field.is-good > label::after {
+		animation: famma-pdp-tick 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+
+	body.famma-nl-pdp-form .famma-express__total.is-pop {
+		animation: famma-pdp-bounce 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+}
+
+@keyframes famma-pdp-tick { from { transform: scale(0); } }
+@keyframes famma-pdp-bounce { 50% { transform: scale(1.14); } }
+
+/* ---------- pdp_points : points forts sous la boîte d'achat (lot 47) ---------- */
+
+.famma-product .famma-points {
+	margin-block: 18px 0;
+	color: var(--famma-text-1);
+	font-size: 15px;
+	line-height: 1.7;
+}
+
+.famma-product .famma-points > :first-child {
+	margin-block-start: 0;
+}
+
+.famma-product .famma-points > :last-child {
+	margin-block-end: 0;
+}
+
+.famma-product .famma-points ul {
+	display: grid;
+	gap: 8px;
+	margin: 0 0 10px;
+	padding: 0;
+	list-style: none;
+}
+
+.famma-product .famma-points li {
+	position: relative;
+	padding-inline-start: 20px;
+}
+
+.famma-product .famma-points li::before {
+	content: "";
+	position: absolute;
+	inset-block-start: 0.7em;
+	inset-inline-start: 2px;
+	inline-size: 8px;
+	block-size: 8px;
+	border-radius: 50%;
+	background: var(--famma-orange);
+}
+
+/* ---------- pdp_dock : barre du bas de la maquette (lot 47) ---------- */
+
+@media (max-width: 767px) {
+	.famma-sticky-cta--dock .famma-sticky-cta__info {
+		display: grid;
+		grid-template-columns: 44px minmax(0, 1fr);
+		align-items: center;
+		flex: 1 1 auto;
+		column-gap: 10px;
+		min-inline-size: 0;
+	}
+
+	/* Le bouton garde sa largeur, sur une ligne ; c'est le nom qui se coupe (« … »). */
+	.famma-sticky-cta--dock .famma-sticky-cta__button {
+		flex: 0 0 auto;
+		white-space: nowrap;
+	}
+
+	.famma-sticky-cta--dock .famma-sticky-cta__img {
+		grid-row: span 2;
+		inline-size: 44px;
+		block-size: 44px;
+		border-radius: 10px;
+		object-fit: cover;
+	}
+
+	.famma-sticky-cta--dock .famma-sticky-cta__line {
+		overflow: hidden;
+		color: var(--famma-text-2);
+		font-size: 12px;
+		line-height: 1.3;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.famma-sticky-cta--dock .famma-sticky-cta__price {
+		line-height: 1.2;
+	}
+
+	/* Le WhatsApp flottant revient quand la barre s'efface (boîte d'achat à l'écran). */
+	body.famma-nl-pdp-dock:has(.famma-sticky-cta--dock.is-hidden) .famma-wa {
+		display: inline-flex;
+	}
+}
+
+/* ==========================================================================
+   Lot 49 — finitions de la boîte d'achat
+   ========================================================================== */
+
+/* pdp_altsize : lien « autre taille », sous les tailles (cible tactile 48 px). */
+.famma-altsize {
+	margin: 0;
+}
+
+.famma-altsize a {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 48px;
+	color: var(--famma-text-2);
+	font-size: 13px;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+/* pdp_labels : une seule langue (le script réduit le texte), sans astérisques ;
+   les champs restent `required`. */
+body.famma-nl-pdp-labels .famma-express__form abbr.required {
+	display: none;
+}
+
+/* Page française : la ligne en derja des boutons « Confirmer » et de la barre du bas. */
+html:not([dir="rtl"]) body.famma-nl-pdp-labels .famma-express__submit-ar,
+html:not([dir="rtl"]) body.famma-nl-pdp-labels .famma-sticky-cta__ar {
+	display: none;
+}
+
+/* Étincelles (taille choisie) : placées par le script en coordonnées d'écran. */
+.famma-spk {
+	position: fixed;
+	inset-block-start: 0;
+	left: 0;
+	z-index: 100;
+	inline-size: 3px;
+	block-size: 11px;
+	margin: -5px 0 0 -1px;
+	border-radius: 3px;
+	background: var(--famma-orange);
+	pointer-events: none;
+}
+
+/* pdp_form : gouvernorat choisi, éclair orange. */
+@media (prefers-reduced-motion: no-preference) {
+	body.famma-nl-pdp-form .is-found {
+		animation: famma-gov-found 900ms var(--ease-out);
+	}
+}
+
+/* Sans image 100 % : le champ revient à son propre fond. */
+@keyframes famma-gov-found {
+	0% {
+		background-color: rgba(255, 122, 0, 0.42);
+	}
+}
+
+/* ==========================================================================
+   Lot 50 — volet « Les tailles » (pdp_sizes)
+   ========================================================================== */
+
+.famma-sizes__alt a {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 48px;
+	color: var(--famma-blue);
+	font-weight: var(--fw-semibold);
+}
+
+/* Tableau large : il défile dans son cadre, jamais la page. */
+.famma-sizes__wrap {
+	max-inline-size: 100%;
+	overflow-x: auto;
+	border: 1px solid var(--famma-line);
+	border-radius: var(--famma-radius);
+}
+
+.famma-sizes__wrap:focus-visible {
+	outline: 2px solid var(--famma-orange);
+	outline-offset: 2px;
+}
+
+.famma-sizes__table {
+	inline-size: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+
+.famma-sizes__table :is(th, td) {
+	padding-block: 10px;
+	padding-inline: 12px;
+	border-block-end: 1px solid var(--famma-line);
+	text-align: start;
+	white-space: nowrap;
+}
+
+.famma-sizes__table tr:last-child > * {
+	border-block-end: 0;
+}
+
+/* --famma-band n'est posée que dans les bandes « Quand payez-vous ? » et récit. */
+.famma-sizes__table thead th {
+	background: var(--famma-band, #0B1F3A);
+	color: var(--famma-white);
+	font-weight: var(--fw-semibold);
+}
+
+.famma-sizes__table tbody th {
+	color: var(--famma-blue);
+	font-weight: var(--fw-bold);
+}

@@ -46,6 +46,14 @@ final class Seo {
 	private static ?Seo $i = null;
 
 	/**
+	 * Fil d'Ariane de la page, repris de WooCommerce pour être émis sans
+	 * entités HTML (voir `capture_breadcrumbs()`).
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $breadcrumbs = array();
+
+	/**
 	 * Retourne l'instance partagée, en enregistrant les hooks au premier appel.
 	 *
 	 * @return Seo
@@ -67,6 +75,10 @@ final class Seo {
 		add_action( 'wp_head', array( $this, 'render_meta' ), 3 );
 		add_action( 'wp_head', array( $this, 'render_structured_data' ), 4 );
 		add_action( 'wp_head', array( $this, 'render_x_default' ), 5 );
+
+		// Fil d'Ariane : WooCommerce échappe deux fois « & » (« &amp;amp; »).
+		add_filter( 'woocommerce_structured_data_breadcrumblist', array( $this, 'capture_breadcrumbs' ), 20 );
+		add_action( 'wp_footer', array( $this, 'render_breadcrumbs' ), 5 );
 
 		add_filter( 'pre_get_document_title', array( $this, 'filter_title' ), 20 );
 		add_filter( 'wp_robots', array( $this, 'filter_robots' ), 20 );
@@ -118,6 +130,86 @@ final class Seo {
 	}
 
 	/**
+	 * Écrit un numéro tunisien au format international : `+216 56 261 412`.
+	 *
+	 * Un numéro qui n'a pas la forme d'un numéro tunisien est rendu tel quel.
+	 *
+	 * @param string $phone Numéro tel que saisi.
+	 * @return string
+	 */
+	public static function international_phone( string $phone ): string {
+		$digits = (string) preg_replace( '/\D+/', '', $phone );
+
+		if ( str_starts_with( $digits, '00' ) ) {
+			$digits = substr( $digits, 2 );
+		}
+
+		if ( 8 === strlen( $digits ) ) {
+			$digits = '216' . $digits;
+		}
+
+		if ( 11 !== strlen( $digits ) || ! str_starts_with( $digits, '216' ) ) {
+			return trim( $phone );
+		}
+
+		return sprintf( '+216 %s %s %s', substr( $digits, 3, 2 ), substr( $digits, 5, 3 ), substr( $digits, 8, 3 ) );
+	}
+
+	/**
+	 * Retire l'espace saisie par erreur avant un point ou une virgule.
+	 *
+	 * Les espaces avant « : », « ; », « ? » et « ! » sont de la typographie
+	 * française correcte : elles restent.
+	 *
+	 * @param string $text Texte brut.
+	 * @return string
+	 */
+	private static function tidy( string $text ): string {
+		return (string) preg_replace( '/\s+([.,])(?=\s|$)/u', '$1', $text );
+	}
+
+	/**
+	 * Langue de traduction TranslatePress de la requête courante.
+	 *
+	 * @return string Code de langue (ex. `ar`), ou chaîne vide dans la langue
+	 *                par défaut ou sans TranslatePress.
+	 */
+	private static function translated_language(): string {
+		// phpcs:ignore WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase -- Globale de TranslatePress.
+		global $TRP_LANGUAGE;
+
+		// phpcs:ignore WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase -- Globale de TranslatePress.
+		$current = is_string( $TRP_LANGUAGE ) ? $TRP_LANGUAGE : '';
+
+		if ( '' === $current ) {
+			return '';
+		}
+
+		$settings = get_option( 'trp_settings', array() );
+		$default  = is_array( $settings ) && isset( $settings['default-language'] ) ? (string) $settings['default-language'] : '';
+
+		return ( '' !== $default && $current !== $default ) ? $current : '';
+	}
+
+	/**
+	 * Traduit un fragment HTML dans la langue de la page, via TranslatePress.
+	 *
+	 * Sert aux textes que TranslatePress ne traduit pas de lui-même, comme
+	 * ceux des données structurées. Sans traduction connue, le fragment
+	 * revient inchangé.
+	 *
+	 * @param string $html Fragment dans la langue par défaut.
+	 * @return string
+	 */
+	private static function translate_fragment( string $html ): string {
+		if ( '' === self::translated_language() || ! function_exists( 'trp_translate' ) ) {
+			return $html;
+		}
+
+		return (string) trp_translate( $html, null, false );
+	}
+
+	/**
 	 * Suffixe de langue à utiliser pour le visiteur courant.
 	 *
 	 * @return string `ar` ou `fr`.
@@ -156,7 +248,7 @@ final class Seo {
 	private static function trim_description( string $text ): string {
 		$text = wp_strip_all_tags( strip_shortcodes( $text ), true );
 		$text = html_entity_decode( $text, ENT_QUOTES, 'UTF-8' );
-		$text = trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
+		$text = self::tidy( trim( (string) preg_replace( '/\s+/u', ' ', $text ) ) );
 
 		if ( '' === $text ) {
 			return '';
@@ -375,7 +467,18 @@ final class Seo {
 			}
 		}
 
-		return home_url( add_query_arg( array() ) );
+		// L'adresse demandée contient déjà le préfixe de langue (`/ar/…`) :
+		// passée à home_url(), que TranslatePress préfixe aussi, elle
+		// donnait `/ar/ar/…` (404). On la rattache à l'origine seule.
+		$home = wp_parse_url( (string) get_option( 'home' ) );
+
+		if ( ! is_array( $home ) || empty( $home['host'] ) ) {
+			return home_url( add_query_arg( array() ) );
+		}
+
+		$origin = ( $home['scheme'] ?? 'https' ) . '://' . $home['host'] . ( isset( $home['port'] ) ? ':' . $home['port'] : '' );
+
+		return $origin . add_query_arg( array() );
 	}
 
 	/**
@@ -750,8 +853,19 @@ final class Seo {
 			return;
 		}
 
+		// `/ar/llms.txt` : TranslatePress en servait une copie française dont
+		// le lien vers le plan du site répondait 404. Le fichier n'existe
+		// qu'à la racine (convention llms.txt) : on y renvoie.
+		if ( '' !== self::translated_language() ) {
+			wp_safe_redirect( untrailingslashit( (string) get_option( 'home' ) ) . '/llms.txt', 301 );
+			exit;
+		}
+
 		header( 'Content-Type: text/plain; charset=utf-8' );
 		header( 'X-Robots-Tag: noindex' );
+
+		// La liste des produits et leurs prix y figurent : une heure de cache au plus.
+		do_action( 'litespeed_control_set_ttl', HOUR_IN_SECONDS ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- action de LiteSpeed Cache.
 
 		echo self::llms_txt(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Texte brut, non HTML.
 		exit;
@@ -773,20 +887,32 @@ final class Seo {
 		$lines = array(
 			'# ' . $name,
 			'',
-			'> ' . trim( wp_strip_all_tags( $intro ) ),
+			'> ' . self::tidy( trim( wp_strip_all_tags( $intro ) ) ),
 			'',
 			'- Pays desservi : Tunisie (24 gouvernorats)',
 			'- Devise : TND',
 			'- Paiement : à la livraison, en espèces, au moment de la réception',
 			'- Livraison : offerte, incluse dans le prix affiché',
-			'- Langues : français, arabe (derja tunisienne)',
-			'',
-			'## Pages',
-			'',
 		);
+
+		$delay = Seo_Merchant::delay_sentence(
+			Seo_Merchant::parse_delivery_days( Pages_Content::text_in( 'contact', 'delivery_delay', 'fr' ) )
+		);
+
+		if ( '' !== $delay ) {
+			$lines[] = '- Délai de livraison : ' . $delay;
+		}
+
+		$lines = array_merge( $lines, array( '- Langues : français, arabe (derja tunisienne)', '', '## Pages', '' ) );
 
 		foreach ( self::key_pages() as $label => $path ) {
 			$lines[] = sprintf( '- [%s](%s%s)', $label, $home, $path );
+		}
+
+		$products = Seo_Merchant::llms_products();
+
+		if ( array() !== $products ) {
+			$lines = array_merge( $lines, array( '', '## Produits', '' ), $products );
 		}
 
 		$email = self::contact( 'FAMMA_CONTACT_EMAIL' );
@@ -802,7 +928,7 @@ final class Seo {
 			}
 
 			if ( '' !== $phone ) {
-				$lines[] = '- Téléphone : ' . $phone;
+				$lines[] = '- Téléphone : ' . self::international_phone( $phone );
 			}
 		}
 
@@ -910,6 +1036,62 @@ final class Seo {
 	}
 
 	/**
+	 * Reprend le fil d'Ariane de WooCommerce pour l'émettre nous-mêmes.
+	 *
+	 * WooCommerce passe tout son JSON-LD dans `wc_esc_json()`, qui échappe
+	 * « & » : le nom « Beauté &amp; Soin » enregistré en base sortait en
+	 * « Beauté &amp;amp; Soin ». Décoder le nom ne suffit pas (il resterait
+	 * « &amp; ») : on retire donc le bloc de WooCommerce et on émet le même
+	 * contenu, décodé, dans `render_breadcrumbs()`.
+	 *
+	 * @param mixed $markup Bloc `BreadcrumbList` préparé par WooCommerce.
+	 * @return mixed Tableau vide quand le bloc est repris.
+	 */
+	public function capture_breadcrumbs( $markup ) {
+		if ( self::delegated() || ! is_array( $markup ) || empty( $markup['itemListElement'] ) || ! is_array( $markup['itemListElement'] ) ) {
+			return $markup;
+		}
+
+		$items = array();
+
+		foreach ( $markup['itemListElement'] as $item ) {
+			if ( ! is_array( $item ) || ! isset( $item['item'] ) || ! is_array( $item['item'] ) ) {
+				return $markup;
+			}
+
+			$item['item']['name'] = self::plain( (string) ( $item['item']['name'] ?? '' ) );
+			$items[]              = $item;
+		}
+
+		$markup['itemListElement'] = $items;
+		$this->breadcrumbs         = $markup;
+
+		return array();
+	}
+
+	/**
+	 * Émet le fil d'Ariane repris de WooCommerce, sans entités HTML.
+	 *
+	 * Branché sur `wp_footer` avant WooCommerce (priorité 10), là où il
+	 * émettait le sien.
+	 *
+	 * @return void
+	 */
+	public function render_breadcrumbs(): void {
+		if ( array() === $this->breadcrumbs ) {
+			return;
+		}
+
+		printf(
+			'<script type="application/ld+json">%s</script>' . "\n",
+			wp_json_encode(
+				array_merge( array( '@context' => 'https://schema.org' ), $this->breadcrumbs ),
+				JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG
+			)
+		);
+	}
+
+	/**
 	 * Nœud décrivant la boutique.
 	 *
 	 * Typé `OnlineStore` : c'est ce qui permet à un moteur de répondre
@@ -950,7 +1132,13 @@ final class Seo {
 		$phone = self::contact( 'FAMMA_CONTACT_PHONE' );
 
 		if ( '' !== $phone ) {
-			$node['telephone'] = $phone;
+			$node['telephone'] = self::international_phone( $phone );
+		}
+
+		$alternate = self::lines( self::setting( 'alternate_names' ) );
+
+		if ( array() !== $alternate ) {
+			$node['alternateName'] = $alternate;
 		}
 
 		$email = self::contact( 'FAMMA_CONTACT_EMAIL' );
@@ -984,28 +1172,27 @@ final class Seo {
 	 * @return array<int, string>
 	 */
 	private static function same_as(): array {
-		$raw = self::setting( 'same_as' );
+		return array_values(
+			array_filter(
+				self::lines( self::setting( 'same_as' ) ),
+				static function ( string $line ): bool {
+					return false !== filter_var( $line, FILTER_VALIDATE_URL );
+				}
+			)
+		);
+	}
 
-		if ( '' === trim( $raw ) ) {
-			return array();
-		}
-
+	/**
+	 * Découpe un réglage multiligne en lignes non vides, sans doublon.
+	 *
+	 * @param string $raw Texte saisi en administration.
+	 * @return array<int, string>
+	 */
+	private static function lines( string $raw ): array {
 		$lines = preg_split( '/\R/u', $raw );
-		$lines = is_array( $lines ) ? $lines : array();
+		$lines = is_array( $lines ) ? array_map( 'trim', $lines ) : array();
 
-		$urls = array();
-
-		foreach ( $lines as $line ) {
-			$line = trim( $line );
-
-			if ( '' === $line || ! filter_var( $line, FILTER_VALIDATE_URL ) ) {
-				continue;
-			}
-
-			$urls[] = $line;
-		}
-
-		return $urls;
+		return array_values( array_unique( array_filter( $lines, 'strlen' ) ) );
 	}
 
 	/**
@@ -1128,8 +1315,10 @@ final class Seo {
 		$count = count( $parts );
 
 		for ( $i = 0; $i + 1 < $count; $i += 2 ) {
-			$question = self::plain( (string) $parts[ $i ] );
-			$answer   = self::plain( (string) $parts[ $i + 1 ] );
+			// Le contenu est lu en base, donc en français : sur `/ar/faq/`, le
+			// schéma doit reprendre le texte arabe que la page affiche.
+			$question = self::plain( self::translate_fragment( (string) $parts[ $i ] ) );
+			$answer   = self::plain( self::translate_fragment( (string) $parts[ $i + 1 ] ) );
 
 			if ( '' === $question || '' === $answer ) {
 				continue;
@@ -1151,6 +1340,8 @@ final class Seo {
 	 * @return string
 	 */
 	private static function plain( string $html ): string {
+		// Une espace après chaque bloc : deux paragraphes ne se collent pas.
+		$html = (string) preg_replace( '#</(p|li|div|h[1-6])>|<br\s*/?>#i', '$0 ', $html );
 		$text = wp_strip_all_tags( $html, true );
 		$text = html_entity_decode( $text, ENT_QUOTES, 'UTF-8' );
 

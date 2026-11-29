@@ -4,8 +4,8 @@
  *
  * Regroupe ce que le collecteur REST et les événements serveur (panier,
  * commande) doivent lire de la même façon : identifiants visiteur et session
- * posés par le navigateur, type d'appareil, empreinte d'IP, détection des
- * robots et du personnel. Une seule définition, pour que les deux chemins
+ * posés par le navigateur, type d'appareil, adresse IP (en clair si le réglage
+ * le permet, empreinte sinon), détection des robots et du personnel. Une seule définition, pour que les deux chemins
  * rangent un même visiteur sous un même identifiant.
  *
  * @package famma-core
@@ -86,6 +86,55 @@ final class Visitor_Context {
 	}
 
 	/**
+	 * Limite des routes publiques du navigateur (journal, saisies, doublon CAPI).
+	 *
+	 * Compte `$cost` unités (appels ou événements) pour le groupe d'adresses
+	 * sur la tranche de dix minutes : une lecture, puis une écriture d'une
+	 * seule ligne bornée (`Rate_Counter`), et aucune écriture une fois la
+	 * limite atteinte (lot 59, I2).
+	 *
+	 * @param string $route Nom court de la route (`vj`, `vi`, `mr`).
+	 * @param int    $limit Unités acceptées sur dix minutes.
+	 * @param int    $cost  Unités de cet appel.
+	 * @param int    $now   Horloge (tests), maintenant par défaut.
+	 * @return bool Vrai si l'appel dépasse la limite.
+	 */
+	public static function beacon_limited( string $route, int $limit, int $cost = 1, int $now = 0 ): bool {
+		$group = self::rate_group();
+		if ( '' === $group ) {
+			return false;
+		}
+		$now  = $now > 0 ? $now : time();
+		$name = $route . '_' . $group;
+		if ( Rate_Counter::used( $name, $now ) + $cost > $limit ) {
+			return true;
+		}
+		Rate_Counter::add( $name, $cost, $now );
+		return false;
+	}
+
+	/**
+	 * Groupe d'adresses du compteur : empreinte salée tronquée à 3 caractères
+	 * (4 096 groupes au plus, donc 4 096 lignes au plus par route) ; une IPv6
+	 * compte pour son /64, qu'un abonné reçoit en entier ; une IPv4 écrite en
+	 * IPv6 (`::ffff:a.b.c.d`) compte pour son IPv4.
+	 *
+	 * @return string
+	 */
+	public static function rate_group(): string {
+		$ip     = self::ip();
+		$packed = '' !== $ip ? inet_pton( $ip ) : false;
+		if ( false === $packed ) {
+			return '';
+		}
+		if ( 16 === strlen( $packed ) ) {
+			$mapped = str_repeat( "\0", 10 ) . "\xff\xff" === substr( $packed, 0, 12 );
+			$packed = $mapped ? substr( $packed, 12 ) : substr( $packed, 0, 8 );
+		}
+		return substr( hash_hmac( 'sha256', bin2hex( $packed ), wp_salt( 'auth' ) ), 0, 3 );
+	}
+
+	/**
 	 * Identifiant lu dans un cookie, ou chaîne vide s'il est absent ou invalide.
 	 *
 	 * @param string $name Nom du cookie.
@@ -124,12 +173,35 @@ final class Visitor_Context {
 	}
 
 	/**
+	 * Adresse IP du client, validée (IPv4 ou IPv6), ou chaîne vide.
+	 *
+	 * `REMOTE_ADDR` uniquement : un en-tête `X-Forwarded-For` se forge depuis
+	 * n'importe quel navigateur. Sur l'hébergement de prod, LiteSpeed y place
+	 * déjà l'adresse du visiteur (même règle que `Capi_Signals::client_ip()`).
+	 *
+	 * @return string
+	 */
+	public static function ip(): string {
+		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? trim( sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) ) : '';
+		return false !== filter_var( $ip, FILTER_VALIDATE_IP ) ? $ip : '';
+	}
+
+	/**
+	 * Adresse IP à enregistrer : en clair si le réglage est activé, sinon vide.
+	 *
+	 * @return string
+	 */
+	public static function stored_ip(): string {
+		return Visitor_Settings::store_ip() ? self::ip() : '';
+	}
+
+	/**
 	 * Empreinte salée et tronquée de l'IP : repère un abus, n'identifie personne.
 	 *
 	 * @return string
 	 */
 	public static function ip_hash(): string {
-		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		$ip = self::ip();
 		return '' === $ip ? '' : substr( hash_hmac( 'sha256', $ip, wp_salt( 'auth' ) ), 0, 16 );
 	}
 
@@ -155,5 +227,17 @@ final class Visitor_Context {
 	 */
 	public static function is_staff(): bool {
 		return is_user_logged_in() && current_user_can( 'edit_posts' );
+	}
+
+	/**
+	 * Le script du journal (`visitor-journal.js`) est-il chargé sur cette page ?
+	 *
+	 * Règle unique, lue par `Visitor_Collector::enqueue()` et par l'external_id
+	 * du Pixel (`Capi_External_Id`) : jamais pour l'équipe connectée ni dans l'administration.
+	 *
+	 * @return bool
+	 */
+	public static function journal_loads(): bool {
+		return ! self::is_staff() && ! is_admin();
 	}
 }

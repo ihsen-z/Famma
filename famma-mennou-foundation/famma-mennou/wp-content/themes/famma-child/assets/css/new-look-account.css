@@ -1,0 +1,1666 @@
+/* ============================================================
+   FAMMA — « Mon compte » à la manière de la maquette espace client
+   Case acct_look (inc/new-look-account.php). Chargée seulement sur
+   la page du compte, sous body.famma-nl-acct.
+
+   Habillage seul : les formulaires et tableaux restent ceux de
+   WooCommerce. Propriétés logiques partout (arabe en RTL sans
+   feuille dédiée). Animations coupées si le visiteur demande moins
+   d'animations.
+   ============================================================ */
+
+.famma-nl-acct {
+	--acct-radius: 12px;
+	--acct-radius-lg: 20px;
+	--acct-shadow: 0 4px 14px rgba(11, 31, 58, .10);
+	--acct-ease: cubic-bezier(.23, 1, .32, 1);
+	--acct-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+@supports (animation-timing-function: linear(0, 1)) {
+	.famma-nl-acct {
+		--acct-spring: linear(0, .06 3%, .22 7%, .55 14%, .86 22%, 1.04 30%, 1.09 36%, 1.07 44%, 1.01 58%, .99 72%, 1);
+	}
+}
+
+/* ---------- Champs ---------- */
+
+.famma-nl-acct .woocommerce form .form-row {
+	margin-block: 0 14px;
+	padding: 0;
+}
+
+.famma-nl-acct .woocommerce form .form-row label {
+	display: block;
+	margin-block-end: 6px;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+	color: var(--famma-ink);
+}
+
+.famma-nl-acct .woocommerce form .form-row label.woocommerce-form__label-for-checkbox,
+.famma-nl-acct .woocommerce form .form-row label.checkbox {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	margin: 0;
+	font-weight: 500;
+}
+
+.famma-nl-acct .woocommerce form .input-text,
+.famma-nl-acct .woocommerce form select,
+.famma-nl-acct .woocommerce form textarea {
+	width: 100%;
+	min-height: 48px;
+	padding: 11px 14px;
+	border: 1.5px solid var(--famma-line-field);
+	border-radius: var(--acct-radius);
+	background: var(--famma-surface-field);
+	color: var(--famma-ink);
+	font-size: 16px; /* 16 px : pas de zoom forcé sur iPhone */
+	line-height: 1.4;
+	box-shadow: none;
+	transition: border-color .18s, box-shadow .18s, background-color .18s;
+}
+
+.famma-nl-acct .woocommerce form .input-text:focus,
+.famma-nl-acct .woocommerce form select:focus,
+.famma-nl-acct .woocommerce form textarea:focus {
+	border-color: var(--famma-blue);
+	background: var(--famma-white);
+	outline: none;
+	box-shadow: 0 0 0 3px rgba(11, 31, 58, .14);
+}
+
+.famma-nl-acct .woocommerce form .form-row.woocommerce-invalid .input-text {
+	border-color: var(--famma-danger);
+}
+
+.famma-nl-acct .woocommerce form input[type="checkbox"] {
+	width: 20px;
+	height: 20px;
+	margin: 0;
+	accent-color: var(--famma-orange);
+}
+
+/* Œil du mot de passe (posé par WooCommerce) */
+.famma-nl-acct .woocommerce .password-input {
+	position: relative;
+	display: block;
+}
+
+.famma-nl-acct .woocommerce .password-input .input-text {
+	padding-inline-end: 52px;
+}
+
+.famma-nl-acct .woocommerce .show-password-input {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: 2px;
+	inset-inline-start: auto;
+	display: grid;
+	place-items: center;
+	width: 48px;
+	height: auto;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--famma-text-2);
+	cursor: pointer;
+	translate: none;
+	transform: none;
+}
+
+/* ---------- Boutons ---------- */
+
+.famma-nl-acct .woocommerce button.button,
+.famma-nl-acct .woocommerce a.button,
+.famma-nl-acct .woocommerce .woocommerce-Button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 48px;
+	padding: 12px 22px;
+	border: 1.5px solid var(--famma-blue);
+	border-radius: var(--acct-radius);
+	background: var(--famma-blue);
+	color: var(--famma-white);
+	font-size: 15.5px;
+	font-weight: 600;
+	line-height: 1.2;
+	text-decoration: none;
+	box-shadow: none;
+	transition: background-color .18s, border-color .18s, transform .12s cubic-bezier(.2, .8, .2, 1);
+}
+
+.famma-nl-acct .woocommerce button.button:hover,
+.famma-nl-acct .woocommerce a.button:hover,
+.famma-nl-acct .woocommerce .woocommerce-Button:hover {
+	border-color: var(--famma-blue-600);
+	background: var(--famma-blue-600);
+	color: var(--famma-white);
+}
+
+.famma-nl-acct .woocommerce button.button:active,
+.famma-nl-acct .woocommerce a.button:active {
+	transform: scale(.97);
+}
+
+/* Se connecter / Créer un compte : l'appel à l'action orange de la charte */
+.famma-nl-acct .woocommerce button.woocommerce-form-login__submit,
+.famma-nl-acct .woocommerce button.woocommerce-form-register__submit {
+	width: 100%;
+	border-color: var(--famma-orange);
+	background: var(--famma-orange);
+	color: var(--famma-on-orange);
+}
+
+.famma-nl-acct .woocommerce button.woocommerce-form-login__submit:hover,
+.famma-nl-acct .woocommerce button.woocommerce-form-register__submit:hover {
+	border-color: var(--famma-orange-600);
+	background: var(--famma-orange-600);
+	color: var(--famma-on-orange);
+}
+
+/* Actions secondaires (Voir, Modifier…) : bouton au trait */
+.famma-nl-acct .woocommerce .woocommerce-orders-table a.button,
+.famma-nl-acct .woocommerce .woocommerce-Address .edit {
+	min-height: 44px;
+	padding: 8px 16px;
+	border-color: var(--famma-line-field);
+	background: var(--famma-white);
+	color: var(--famma-ink);
+	font-size: 14px;
+}
+
+.famma-nl-acct .woocommerce .woocommerce-orders-table a.button:hover,
+.famma-nl-acct .woocommerce .woocommerce-Address .edit:hover {
+	border-color: var(--famma-blue);
+	background: var(--famma-white);
+	color: var(--famma-ink);
+}
+
+/* ---------- Connexion / création de compte ---------- */
+
+.famma-nl-acct #customer_login {
+	display: grid;
+	gap: 16px;
+	max-width: 520px;
+	margin-inline: auto;
+}
+
+.famma-nl-acct #customer_login::before,
+.famma-nl-acct #customer_login::after {
+	content: none;
+}
+
+.famma-nl-acct #customer_login .u-column1,
+.famma-nl-acct #customer_login .u-column2 {
+	float: none;
+	width: auto;
+	max-width: none;
+	margin: 0;
+	padding: 18px;
+	border: 1px solid var(--famma-line);
+	border-radius: var(--acct-radius-lg);
+	background: var(--famma-white);
+	box-shadow: var(--acct-shadow);
+}
+
+.famma-nl-acct #customer_login h2 {
+	margin: 0 0 14px;
+	font-size: 21px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.famma-nl-acct #customer_login form.login,
+.famma-nl-acct #customer_login form.register {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+}
+
+.famma-nl-acct #customer_login .woocommerce-LostPassword {
+	margin: 4px 0 0;
+}
+
+.famma-nl-acct #customer_login .woocommerce-LostPassword a,
+.famma-nl-acct #customer_login .woocommerce-privacy-policy-text a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	color: var(--famma-ink);
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.famma-nl-acct #customer_login .woocommerce-privacy-policy-text {
+	font-size: 12.5px;
+	color: var(--famma-text-2);
+}
+
+/* Onglets (posés par new-look-account.js) : une seule carte */
+.famma-nl-acct #customer_login.is-tabbed {
+	gap: 0;
+	padding: 18px;
+	border: 1px solid var(--famma-line);
+	border-radius: var(--acct-radius-lg);
+	background: var(--famma-white);
+	box-shadow: var(--acct-shadow);
+}
+
+.famma-nl-acct #customer_login.is-tabbed .u-column1,
+.famma-nl-acct #customer_login.is-tabbed .u-column2 {
+	padding: 18px 0 0;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+/* Titre du formulaire ouvert, et phrase dessous (maquette : .pane h2, .sub) */
+.famma-nl-acct #customer_login.is-tabbed h2 {
+	margin: 0 0 14px;
+	font-size: 21px;
+}
+
+.famma-nl-acct .famma-acct-sub {
+	margin: -8px 0 14px;
+	color: var(--famma-text-2);
+	font-size: 14px;
+}
+
+/* ---------- Carte « Votre espace FAMMA » (maquette : .auth, .promise) ---------- */
+
+.famma-acct-auth {
+	display: grid;
+	gap: 20px;
+}
+
+@media (min-width: 900px) {
+	.famma-acct-auth {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 470px);
+		align-items: start;
+		gap: 32px;
+	}
+}
+
+.famma-acct-auth__card {
+	min-width: 0;
+}
+
+.famma-nl-acct .famma-acct-auth #customer_login {
+	max-width: none;
+	margin: 0;
+}
+
+.famma-acct-promise {
+	position: relative;
+	display: grid;
+	gap: 18px;
+	padding: 20px 18px;
+	border-radius: var(--acct-radius-lg);
+	background: var(--famma-blue);
+	color: var(--famma-white);
+	overflow: hidden;
+}
+
+@media (min-width: 900px) {
+	.famma-acct-promise {
+		padding: 26px 22px;
+	}
+}
+
+.famma-acct-mascot {
+	position: absolute;
+	inset-block-start: 16px;
+	inset-inline-end: 16px;
+	width: 64px;
+	height: 64px;
+	color: var(--famma-white);
+	opacity: .95;
+}
+
+.famma-acct-mascot__eye {
+	transform-box: fill-box;
+	transform-origin: center;
+}
+
+.famma-acct-mascot__ant {
+	transform-box: view-box;
+	transform-origin: 54px 28px;
+}
+
+.famma-nl-acct .famma-acct-promise h1 {
+	margin: 0;
+	padding-inline-end: 76px;
+	color: var(--famma-white);
+	font-size: clamp(26px, 4vw, 36px);
+	font-weight: 700;
+	line-height: 1.15;
+	text-wrap: balance;
+}
+
+.famma-acct-promise h1 em {
+	color: var(--famma-orange);
+	font-style: normal;
+}
+
+.famma-nl-acct .famma-acct-promise__lead {
+	max-width: 46ch;
+	margin: 0;
+	color: var(--famma-on-dark);
+	font-size: 16px;
+	line-height: 1.5;
+	text-wrap: pretty;
+}
+
+.famma-nl-acct .famma-acct-ben {
+	display: grid;
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+@media (min-width: 560px) and (max-width: 899px) {
+	.famma-nl-acct .famma-acct-ben {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+.famma-nl-acct .famma-acct-ben li {
+	display: grid;
+	grid-template-columns: 40px minmax(0, 1fr);
+	gap: 12px;
+	align-items: start;
+	margin: 0;
+}
+
+.famma-acct-ben i {
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 12px;
+	background: rgba(255, 122, 0, .16);
+	color: var(--famma-orange);
+}
+
+.famma-acct-ben i .famma-icon {
+	width: 21px;
+	height: 21px;
+}
+
+.famma-acct-ben b {
+	display: block;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.famma-acct-ben span span {
+	display: block;
+	color: var(--famma-on-dark);
+	font-size: 13.5px;
+}
+
+.famma-nl-acct .famma-acct-alt {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 12px;
+	margin: 0;
+	padding: 12px 14px;
+	border: 1px dashed rgba(255, 255, 255, .3);
+	border-radius: var(--acct-radius);
+	color: var(--famma-on-dark);
+	font-size: 14px;
+}
+
+.famma-acct-alt b {
+	color: var(--famma-white);
+	font-weight: 600;
+}
+
+.famma-nl-acct .famma-acct-alt a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	color: var(--famma-orange);
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.famma-nl-acct .famma-acct-alt a:hover,
+.famma-nl-acct .famma-acct-alt a:focus-visible {
+	color: var(--famma-white);
+}
+
+.famma-acct-seg {
+	position: relative;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	padding: 4px;
+	border-radius: var(--famma-radius-pill, 999px);
+	background: var(--famma-surface-icon);
+}
+
+.famma-acct-seg__tab {
+	position: relative;
+	z-index: 1;
+	min-height: 44px;
+	padding: 6px 4px;
+	border: 0;
+	border-radius: var(--famma-radius-pill, 999px);
+	background: transparent;
+	color: var(--famma-text-2);
+	font: inherit;
+	font-size: 14.5px;
+	font-weight: 600;
+	line-height: 1.25;
+	cursor: pointer;
+	transition: color .18s;
+}
+
+.famma-acct-seg__tab:hover,
+.famma-acct-seg__tab:focus {
+	background: transparent;
+	color: var(--famma-ink);
+}
+
+.famma-acct-seg__tab[aria-selected="true"] {
+	color: var(--famma-ink);
+}
+
+.famma-acct-seg__tab:focus-visible {
+	outline: 3px solid var(--famma-blue-600);
+	outline-offset: 2px;
+}
+
+.famma-acct-seg__pill {
+	position: absolute;
+	inset-block: 4px;
+	inset-inline-start: 4px;
+	width: calc(50% - 4px);
+	border-radius: var(--famma-radius-pill, 999px);
+	background: var(--famma-white);
+	box-shadow: var(--acct-shadow);
+	transition: transform .42s var(--acct-spring);
+}
+
+.famma-acct-seg.is-second .famma-acct-seg__pill {
+	transform: translateX(100%);
+}
+
+[dir="rtl"] .famma-acct-seg.is-second .famma-acct-seg__pill {
+	transform: translateX(-100%);
+}
+
+@media (min-width: 560px) {
+	.famma-nl-acct #customer_login .u-column1,
+	.famma-nl-acct #customer_login .u-column2,
+	.famma-nl-acct #customer_login.is-tabbed {
+		padding: 24px;
+	}
+
+	.famma-nl-acct #customer_login.is-tabbed .u-column1,
+	.famma-nl-acct #customer_login.is-tabbed .u-column2 {
+		padding: 20px 0 0;
+	}
+}
+
+/* ---------- Compte connecté : en-tête, compteurs et onglets ----------
+   Mêmes mesures que la maquette (.ph, .stats, .ptabs). L'avatar de
+   Kadence laisse la place à la carte marine ; les onglets restent
+   horizontaux à toutes les largeurs, sous l'en-tête. */
+
+.famma-nl-acct {
+	--acct-text-3: #5B6470;
+	--acct-accent-text: #B85300;
+	--acct-surface-2: #F1F4F9;
+	--acct-go-bg: #FFF1E3;
+	--acct-ok-bg: #E8F6EE;
+	--acct-ok-text: #157A45;
+	--acct-slide: 420ms;
+}
+
+/* Sans bandeau de titre, le fil d'Ariane suit l'en-tête du site */
+body.famma-nl-acct .content-area {
+	margin-block-start: 0;
+}
+
+/* Kadence pose le menu et le contenu côte à côte au-delà de 1025 px :
+   la maquette les empile. */
+body.famma-nl-acct.woocommerce-account .woocommerce {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 18px;
+	padding-block: 6px 56px;
+}
+
+body.famma-nl-acct.woocommerce-account .account-navigation-wrap,
+body.famma-nl-acct.woocommerce-account .woocommerce-MyAccount-content {
+	float: none;
+	width: auto;
+	max-width: none;
+	margin: 0;
+	padding: 0;
+}
+
+.famma-nl-acct .account-navigation-wrap {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 18px;
+	min-width: 0;
+}
+
+.famma-nl-acct .account-navigation-wrap > * {
+	min-width: 0;
+}
+
+/* Fil d'Ariane (dessin de la maquette : .crumb) */
+.famma-nl-acct .famma-crumbs {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 8px;
+	margin: 0;
+	padding-block: 14px 6px;
+	color: var(--acct-text-3);
+	font-size: 12.5px;
+}
+
+.famma-nl-acct .famma-crumbs__link {
+	color: var(--acct-text-3);
+	font-weight: 400;
+	text-decoration: none;
+}
+
+.famma-nl-acct .famma-crumbs__link:hover,
+.famma-nl-acct .famma-crumbs__link:focus-visible {
+	color: var(--famma-ink);
+}
+
+.famma-nl-acct .famma-crumbs__sep {
+	width: 12px;
+	height: 12px;
+	opacity: .5;
+}
+
+.famma-nl-acct .famma-crumbs__current {
+	color: var(--acct-text-3);
+}
+
+[dir="rtl"] .famma-nl-acct .famma-crumbs__sep {
+	transform: scaleX(-1);
+}
+
+/* L'avatar de Kadence : remplacé par l'en-tête de la maquette */
+.famma-nl-acct .famma-acct-head ~ .account-navigation-wrap .kadence-account-avatar,
+.famma-nl-acct .famma-acct-stats ~ .account-navigation-wrap .kadence-account-avatar {
+	display: none;
+}
+
+.famma-acct-head {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 16px;
+	align-items: center;
+	padding: 18px;
+	border-radius: var(--acct-radius-lg);
+	background: var(--famma-blue);
+	color: var(--famma-white);
+}
+
+@media (min-width: 760px) {
+	.famma-acct-head {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		padding: 22px 26px;
+	}
+}
+
+.famma-acct-ring {
+	position: relative;
+	width: 88px;
+	height: 88px;
+}
+
+.famma-acct-ring svg {
+	display: block;
+	width: 88px;
+	height: 88px;
+	transform: rotate(-90deg);
+}
+
+[dir="rtl"] .famma-acct-ring svg {
+	transform: rotate(-90deg) scaleY(-1);
+}
+
+.famma-acct-ring__trk {
+	stroke: rgba(255, 255, 255, .16);
+}
+
+.famma-acct-ring__val {
+	stroke: var(--famma-orange);
+	stroke-linecap: round;
+}
+
+.famma-acct-ring__av {
+	position: absolute;
+	inset: 10px;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	background: var(--famma-white);
+	color: var(--famma-blue);
+	font-size: 24px;
+	font-weight: 700;
+	letter-spacing: .02em;
+}
+
+.famma-acct-ring__pct {
+	position: absolute;
+	inset-block-end: -6px;
+	inset-inline-start: 50%;
+	translate: -50% 0;
+	padding: 1px 7px;
+	border-radius: 999px;
+	background: var(--famma-orange);
+	color: var(--famma-on-orange);
+	font-size: 11.5px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+[dir="rtl"] .famma-acct-ring__pct {
+	translate: 50% 0;
+}
+
+.famma-acct-head__t {
+	display: grid;
+	gap: 3px;
+	min-width: 0;
+}
+
+.famma-acct-head__t small,
+.famma-acct-head__tel {
+	color: var(--famma-on-dark);
+	font-size: 13px;
+}
+
+.famma-acct-head__tel {
+	font-size: 14px;
+}
+
+.famma-nl-acct .famma-acct-head h1 {
+	margin: 0;
+	color: var(--famma-white);
+	font-size: clamp(21px, 3.4vw, 28px);
+	font-weight: 700;
+	line-height: 1.2;
+	overflow-wrap: anywhere;
+}
+
+.famma-acct-head__next {
+	grid-column: 1 / -1;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+@media (min-width: 760px) {
+	.famma-acct-head__next {
+		grid-column: auto;
+		justify-content: flex-end;
+		max-width: 300px;
+	}
+}
+
+.famma-nl-acct .famma-acct-nudge {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 8px 14px;
+	border: 1px solid rgba(255, 255, 255, .28);
+	border-radius: 999px;
+	color: var(--famma-white);
+	font-size: 13.5px;
+	font-weight: 600;
+	text-decoration: none;
+	transition: background-color .18s, border-color .18s;
+}
+
+.famma-acct-nudge b {
+	color: var(--famma-orange);
+}
+
+.famma-nl-acct .famma-acct-nudge.is-done {
+	border-style: dashed;
+	color: var(--famma-on-dark);
+}
+
+@media (hover: hover) {
+	.famma-nl-acct a.famma-acct-nudge:hover {
+		border-color: var(--famma-orange);
+		background: rgba(255, 255, 255, .08);
+		color: var(--famma-white);
+	}
+}
+
+.famma-acct-stats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.famma-nl-acct .famma-acct-stat {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding-block: 6px;
+	padding-inline: 8px 14px;
+	border: 1px solid var(--famma-line);
+	border-radius: 999px;
+	background: var(--famma-white);
+	color: var(--famma-text-2);
+	font-size: 14px;
+	font-weight: 400;
+	text-decoration: none;
+	transition: border-color .18s;
+}
+
+.famma-acct-stat b {
+	display: grid;
+	place-items: center;
+	min-width: 30px;
+	height: 30px;
+	padding-inline: 6px;
+	border-radius: 15px;
+	background: var(--acct-surface-2);
+	color: var(--famma-ink);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.famma-acct-stat.is-hot b {
+	background: var(--famma-orange);
+	color: var(--famma-on-orange);
+}
+
+@media (hover: hover) {
+	.famma-nl-acct a.famma-acct-stat:hover {
+		border-color: var(--famma-ink);
+		color: var(--famma-text-2);
+	}
+}
+
+/* Onglets */
+.famma-nl-acct .woocommerce-MyAccount-navigation {
+	position: sticky;
+	top: var(--famma-acct-tabs-top, 0px);
+	z-index: 350;
+	float: none;
+	width: auto;
+	margin: 0;
+	padding: 0;
+	border-block-end: 1px solid var(--famma-line);
+	background: var(--famma-bg);
+	transition: box-shadow .18s;
+}
+
+.famma-nl-acct .woocommerce-MyAccount-navigation.is-stuck {
+	box-shadow: 0 8px 14px -12px rgba(11, 31, 58, .35);
+}
+
+.famma-nl-acct .woocommerce-MyAccount-navigation ul {
+	position: relative;
+	display: flex;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	overflow-x: auto;
+	scrollbar-width: none;
+	border: 0;
+}
+
+.famma-nl-acct .woocommerce-MyAccount-navigation ul::-webkit-scrollbar {
+	display: none;
+}
+
+.famma-nl-acct .woocommerce-MyAccount-navigation li {
+	flex: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body.famma-nl-acct .woocommerce-MyAccount-navigation ul li a {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	width: auto;
+	min-height: 50px;
+	padding: 0 12px;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: var(--famma-text-2);
+	font-size: 14.5px;
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: color .18s;
+}
+
+.famma-nl-acct .woocommerce-MyAccount-navigation li a::before {
+	content: "";
+	flex: none;
+	width: 19px;
+	height: 19px;
+	background: currentColor;
+	-webkit-mask: var(--acct-icon, none) center / contain no-repeat;
+	mask: var(--acct-icon, none) center / contain no-repeat;
+	transition: background-color .18s;
+}
+
+.famma-nl-acct .woocommerce-MyAccount-navigation li a::after {
+	content: none;
+}
+
+body.famma-nl-acct .woocommerce-MyAccount-navigation ul li a:hover,
+body.famma-nl-acct .woocommerce-MyAccount-navigation ul li.is-active a {
+	border: 0;
+	background: transparent;
+	color: var(--famma-ink);
+}
+
+.famma-nl-acct .woocommerce-MyAccount-navigation li.is-active a::before {
+	background: var(--famma-orange);
+}
+
+/* Compteur d'un onglet (posé par le script) */
+.famma-acct-n {
+	display: inline-grid;
+	place-items: center;
+	min-width: 20px;
+	height: 20px;
+	padding-inline: 5px;
+	border-radius: 10px;
+	background: var(--acct-surface-2);
+	color: var(--famma-text-2);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Soulignement : posé et glissé par le script ; sans script, un trait fixe */
+.famma-acct-ind {
+	position: absolute;
+	inset-block-end: 0;
+	left: 0;
+	width: 100px;
+	height: 3px;
+	border-radius: 2px 2px 0 0;
+	background: var(--famma-orange);
+	pointer-events: none;
+	transform-origin: 0 50%;
+	transform: scaleX(0);
+	transition: transform var(--acct-slide) var(--acct-ease);
+}
+
+@media (scripting: none) {
+	.famma-nl-acct .woocommerce-MyAccount-navigation li.is-active a {
+		box-shadow: inset 0 -3px 0 var(--famma-orange);
+	}
+}
+
+.famma-nl-acct .woocommerce-MyAccount-navigation-link--orders a {
+	--acct-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.8l8.5 4.4v9.6L12 21.2l-8.5-4.4V7.2z'/%3E%3Cpath d='M3.7 7.3L12 11.7l8.3-4.4M12 11.7v9.3'/%3E%3C/svg%3E");
+}
+
+.famma-nl-acct .woocommerce-MyAccount-navigation-link--edit-address a {
+	--acct-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E");
+}
+
+/* Onglet « Ma sélection » (case acct_favs) : le cœur de la maquette */
+.famma-nl-acct .woocommerce-MyAccount-navigation-link--ma-selection a {
+	--acct-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20.5s-7.5-4.6-9.3-9.2A5.2 5.2 0 0 1 12 7a5.2 5.2 0 0 1 9.3 4.3C19.5 15.9 12 20.5 12 20.5z'/%3E%3C/svg%3E");
+}
+
+.famma-nl-acct .woocommerce-MyAccount-navigation-link--edit-account a {
+	--acct-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z'/%3E%3C/svg%3E");
+}
+
+/* Ancien tableau de bord et déconnexion, s'ils reviennent (plugin absent) */
+.famma-nl-acct .woocommerce-MyAccount-navigation-link--dashboard a {
+	--acct-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 11L12 4l8.5 7'/%3E%3Cpath d='M5.5 9.5V20h13V9.5'/%3E%3C/svg%3E");
+}
+
+.famma-nl-acct .woocommerce-MyAccount-navigation-link--customer-logout a {
+	--acct-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 4.5h4a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-4'/%3E%3Cpath d='M10 16l-4-4 4-4M6 12h10'/%3E%3C/svg%3E");
+}
+
+[dir="rtl"] .famma-nl-acct .woocommerce-MyAccount-navigation-link--customer-logout a::before {
+	transform: scaleX(-1);
+}
+
+/* Déconnexion, en bas de « Mes informations » */
+.famma-acct-box {
+	display: grid;
+	gap: 14px;
+	padding: 18px;
+	border: 1px solid var(--famma-line);
+	border-radius: var(--acct-radius-lg);
+	background: var(--famma-white);
+}
+
+body.famma-nl-acct .woocommerce-MyAccount-content a.famma-acct-logout__btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	min-height: 48px;
+	margin: 0;
+	padding: 12px 22px;
+	border: 1.5px solid var(--famma-line-field);
+	border-radius: 9px;
+	background: var(--famma-white);
+	color: var(--famma-ink);
+	font-size: 15.5px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+@media (hover: hover) {
+	body.famma-nl-acct .woocommerce-MyAccount-content a.famma-acct-logout__btn:hover {
+		border-color: var(--famma-ink);
+		background: var(--famma-white);
+		color: var(--famma-ink);
+	}
+}
+
+[dir="rtl"] .famma-acct-logout__btn .famma-icon {
+	transform: scaleX(-1);
+}
+
+.famma-acct-logout__btn .famma-icon {
+	width: 18px;
+	height: 18px;
+}
+
+/* La vue d'une commande n'a plus de phrase d'introduction vide */
+.famma-nl-acct .woocommerce-MyAccount-content > p:empty {
+	display: none;
+}
+
+/* ---------- Contenu du compte ---------- */
+
+.famma-nl-acct .woocommerce-MyAccount-content {
+	display: grid;
+	gap: 16px;
+	align-content: start;
+	color: var(--famma-text-1);
+}
+
+.famma-nl-acct .woocommerce-MyAccount-content > * {
+	margin: 0;
+}
+
+.famma-nl-acct .woocommerce-MyAccount-content a:not(.button) {
+	color: var(--famma-ink);
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.famma-nl-acct .woocommerce-MyAccount-content h2,
+.famma-nl-acct .woocommerce-MyAccount-content h3 {
+	margin: 0;
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 1.3;
+	color: var(--famma-ink);
+}
+
+/* Messages de WooCommerce */
+.famma-nl-acct .woocommerce-message,
+.famma-nl-acct .woocommerce-info,
+.famma-nl-acct .woocommerce-error {
+	margin: 0 0 16px;
+	padding: 14px 16px;
+	border: 1px solid var(--famma-line);
+	border-inline-start: 4px solid var(--famma-blue);
+	border-radius: var(--acct-radius);
+	background: var(--famma-surface-icon);
+	color: var(--famma-ink);
+	font-size: 14.5px;
+}
+
+/* Bouton d'un message (WooCommerce le pose en premier, flottant) : sous le texte */
+.famma-nl-acct .woocommerce-message,
+.famma-nl-acct .woocommerce-info {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
+}
+
+.famma-nl-acct .woocommerce-message .button,
+.famma-nl-acct .woocommerce-info .button {
+	float: none;
+	order: 2;
+	margin: 0;
+}
+
+.famma-nl-acct .woocommerce-message::before,
+.famma-nl-acct .woocommerce-info::before,
+.famma-nl-acct .woocommerce-message::after,
+.famma-nl-acct .woocommerce-info::after {
+	content: none;
+}
+
+.famma-nl-acct .woocommerce-message {
+	border-inline-start-color: var(--famma-success);
+	background: var(--famma-success-bg, var(--famma-surface-icon));
+}
+
+.famma-nl-acct .woocommerce-error {
+	border-inline-start-color: var(--famma-danger);
+	background: var(--famma-danger-soft, var(--famma-surface-icon));
+}
+
+/* ---------- Commandes ---------- */
+
+body.famma-nl-acct .woocommerce table.woocommerce-orders-table {
+	width: 100%;
+	margin: 0;
+	border: 1px solid var(--famma-line);
+	border-collapse: separate;
+	border-spacing: 0;
+	border-radius: var(--acct-radius-lg);
+	background: var(--famma-white);
+	overflow: hidden;
+}
+
+body.famma-nl-acct .woocommerce table.woocommerce-orders-table th,
+body.famma-nl-acct .woocommerce table.woocommerce-orders-table td {
+	padding: 12px 14px;
+	border: 0;
+	border-block-end: 1px solid var(--famma-line-soft);
+	background: transparent;
+	text-align: start;
+	vertical-align: middle;
+}
+
+body.famma-nl-acct .woocommerce table.woocommerce-orders-table thead th {
+	background: var(--famma-surface-icon);
+	color: var(--famma-text-2);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+@media (min-width: 768px) {
+	body.famma-nl-acct .woocommerce table.woocommerce-orders-table tbody tr:last-child td,
+	body.famma-nl-acct .woocommerce table.woocommerce-orders-table tbody tr:last-child th {
+		border-block-end: 0;
+	}
+}
+
+.famma-nl-acct .woocommerce-orders-table__cell-order-number a {
+	font-weight: 700;
+}
+
+.famma-nl-acct .woocommerce-orders-table__cell-order-total {
+	font-variant-numeric: tabular-nums;
+}
+
+.famma-nl-acct .woocommerce-orders-table__cell-order-actions .button {
+	margin-block: 2px;
+	margin-inline-end: 6px;
+}
+
+/* Statut en couleur, lu dans la classe de la ligne */
+.famma-nl-acct .woocommerce-orders-table__cell-order-status {
+	font-weight: 600;
+	color: var(--famma-text-1);
+}
+
+.famma-nl-acct .woocommerce-orders-table__row--status-delivered .woocommerce-orders-table__cell-order-status,
+.famma-nl-acct .woocommerce-orders-table__row--status-completed .woocommerce-orders-table__cell-order-status {
+	color: var(--famma-success-700, var(--famma-success));
+}
+
+.famma-nl-acct .woocommerce-orders-table__row--status-shipped .woocommerce-orders-table__cell-order-status,
+.famma-nl-acct .woocommerce-orders-table__row--status-confirmed .woocommerce-orders-table__cell-order-status {
+	color: var(--famma-blue-600);
+}
+
+.famma-nl-acct .woocommerce-orders-table__row--status-pending-confirm .woocommerce-orders-table__cell-order-status,
+.famma-nl-acct .woocommerce-orders-table__row--status-on-hold .woocommerce-orders-table__cell-order-status,
+.famma-nl-acct .woocommerce-orders-table__row--status-pending .woocommerce-orders-table__cell-order-status,
+.famma-nl-acct .woocommerce-orders-table__row--status-processing .woocommerce-orders-table__cell-order-status {
+	color: var(--famma-warning-700, var(--famma-text-1));
+}
+
+.famma-nl-acct .woocommerce-orders-table__row--status-failed-delivery .woocommerce-orders-table__cell-order-status,
+.famma-nl-acct .woocommerce-orders-table__row--status-returned .woocommerce-orders-table__cell-order-status,
+.famma-nl-acct .woocommerce-orders-table__row--status-refused .woocommerce-orders-table__cell-order-status,
+.famma-nl-acct .woocommerce-orders-table__row--status-cancelled .woocommerce-orders-table__cell-order-status,
+.famma-nl-acct .woocommerce-orders-table__row--status-failed .woocommerce-orders-table__cell-order-status,
+.famma-nl-acct .woocommerce-orders-table__row--status-refunded .woocommerce-orders-table__cell-order-status {
+	color: var(--famma-danger-700, var(--famma-danger));
+}
+
+/* Téléphone : chaque commande devient une carte */
+/* Kadence pose déjà un tableau « responsive » (en-têtes cachés, libellés
+   flottants, filets) : les sélecteurs sont plus forts pour le remplacer. */
+@media (max-width: 767.98px) {
+	body.famma-nl-acct .woocommerce table.woocommerce-orders-table,
+	body.famma-nl-acct .woocommerce table.woocommerce-orders-table tbody,
+	body.famma-nl-acct .woocommerce table.woocommerce-orders-table tr {
+		display: block;
+	}
+
+	body.famma-nl-acct .woocommerce table.woocommerce-orders-table {
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+		overflow: visible;
+	}
+
+	body.famma-nl-acct .woocommerce table.woocommerce-orders-table thead {
+		display: none;
+	}
+
+	body.famma-nl-acct .woocommerce table.woocommerce-orders-table tbody {
+		display: grid;
+		gap: 12px;
+	}
+
+	body.famma-nl-acct .woocommerce table.woocommerce-orders-table tbody tr {
+		border: 1px solid var(--famma-line);
+		border-radius: var(--acct-radius-lg);
+		background: var(--famma-white);
+		overflow: hidden;
+	}
+
+	body.famma-nl-acct .woocommerce table.woocommerce-orders-table tbody tr td,
+	body.famma-nl-acct .woocommerce table.woocommerce-orders-table tbody tr th {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		align-items: center;
+		gap: 2px 5px;
+		min-height: 44px;
+		padding: 8px 16px;
+		border: 0;
+		border-block-end: 1px solid var(--famma-line-soft);
+		background: transparent;
+		text-align: end;
+	}
+
+	/* Numéro de commande : l'en-tête de la carte */
+	body.famma-nl-acct .woocommerce table.woocommerce-orders-table tbody tr th {
+		background: var(--famma-surface-icon);
+		font-size: 15px;
+	}
+
+	body.famma-nl-acct .woocommerce table.woocommerce-orders-table tbody tr td::before,
+	body.famma-nl-acct .woocommerce table.woocommerce-orders-table tbody tr th::before {
+		content: attr(data-title);
+		float: none;
+		flex: none;
+		margin-inline-end: auto;
+		padding-inline-end: 12px;
+		color: var(--famma-text-2);
+		font-size: 13px;
+		font-weight: 500;
+		text-align: start;
+	}
+
+	body.famma-nl-acct .woocommerce table.woocommerce-orders-table tbody tr td:last-child {
+		border-block-end: 0;
+	}
+
+	body.famma-nl-acct .woocommerce table.woocommerce-orders-table tbody tr td.woocommerce-orders-table__cell-order-actions {
+		justify-content: flex-end;
+		flex-wrap: wrap;
+		padding-block: 10px;
+	}
+
+	body.famma-nl-acct .woocommerce table.woocommerce-orders-table tbody tr td.woocommerce-orders-table__cell-order-actions::before {
+		content: none;
+	}
+
+	body.famma-nl-acct .woocommerce table.woocommerce-orders-table tbody tr td.woocommerce-orders-table__cell-order-actions .button {
+		flex: 1 1 auto;
+		margin: 0;
+	}
+}
+
+/* Pagination des commandes */
+.famma-nl-acct .woocommerce-pagination {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+/* ---------- Détail d'une commande ---------- */
+
+.famma-nl-acct .woocommerce-MyAccount-content > p mark {
+	display: inline-block;
+	padding: 1px 8px;
+	border-radius: 6px;
+	background: var(--famma-surface-icon);
+	color: var(--famma-ink);
+	font-weight: 600;
+}
+
+.famma-nl-acct .woocommerce-order-details,
+.famma-nl-acct .woocommerce-customer-details,
+.famma-nl-acct .woocommerce-OrderUpdates {
+	margin: 0;
+}
+
+.famma-nl-acct .woocommerce-order-details .shop_table,
+.famma-nl-acct .woocommerce-table--order-details {
+	width: 100%;
+	margin: 12px 0 0;
+	border: 1px solid var(--famma-line);
+	border-collapse: separate;
+	border-spacing: 0;
+	border-radius: var(--acct-radius-lg);
+	background: var(--famma-white);
+	overflow: hidden;
+}
+
+.famma-nl-acct .woocommerce-table--order-details th,
+.famma-nl-acct .woocommerce-table--order-details td {
+	padding: 12px 14px;
+	border: 0;
+	border-block-end: 1px solid var(--famma-line-soft);
+	text-align: start;
+}
+
+.famma-nl-acct .woocommerce-table--order-details tfoot tr:last-child th,
+.famma-nl-acct .woocommerce-table--order-details tfoot tr:last-child td {
+	border-block-end: 0;
+	color: var(--famma-ink);
+	font-weight: 700;
+}
+
+.famma-nl-acct .woocommerce-table--order-details td:last-child,
+.famma-nl-acct .woocommerce-table--order-details th:last-child {
+	text-align: end;
+	font-variant-numeric: tabular-nums;
+}
+
+.famma-nl-acct .woocommerce-customer-details address,
+.famma-nl-acct .woocommerce-Address address {
+	margin: 0;
+	padding: 16px;
+	border: 1px solid var(--famma-line);
+	border-radius: var(--acct-radius-lg);
+	background: var(--famma-white);
+	font-style: normal;
+	line-height: 1.6;
+}
+
+.famma-nl-acct .woocommerce-OrderUpdates {
+	display: grid;
+	gap: 10px;
+	padding: 0;
+	list-style: none;
+}
+
+.famma-nl-acct .woocommerce-OrderUpdate {
+	padding: 12px 14px;
+	border-radius: var(--acct-radius);
+	background: var(--famma-surface-icon);
+}
+
+/* ---------- Adresses ---------- */
+
+.famma-nl-acct .woocommerce-Addresses {
+	display: grid;
+	gap: 14px;
+	margin: 0;
+}
+
+.famma-nl-acct .woocommerce-Addresses::before,
+.famma-nl-acct .woocommerce-Addresses::after {
+	content: none;
+}
+
+.famma-nl-acct .woocommerce-Addresses .woocommerce-Address {
+	float: none;
+	width: auto;
+	margin: 0;
+	padding: 0;
+}
+
+.famma-nl-acct .woocommerce-Address-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 8px 12px;
+	margin-block-end: 10px;
+}
+
+.famma-nl-acct .woocommerce-Address-title > :first-child {
+	margin-inline-end: auto;
+}
+
+body.famma-nl-acct .woocommerce-MyAccount-content .woocommerce-Address-title a.edit {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 8px 16px;
+	border: 1.5px solid var(--famma-line-field);
+	border-radius: var(--acct-radius);
+	background: var(--famma-white);
+	color: var(--famma-ink);
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+body.famma-nl-acct .woocommerce-MyAccount-content .woocommerce-Address-title a.edit:hover {
+	border-color: var(--famma-blue);
+}
+
+.famma-nl-acct .woocommerce-Address-title::before,
+.famma-nl-acct .woocommerce-Address-title::after {
+	content: none;
+}
+
+.famma-nl-acct .woocommerce-Address-title h2,
+.famma-nl-acct .woocommerce-Address-title h3 {
+	float: none;
+}
+
+.famma-nl-acct .woocommerce-Address-title .edit {
+	float: none;
+}
+
+@media (min-width: 900px) {
+	.famma-nl-acct .woocommerce-Addresses {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: start;
+	}
+}
+
+/* ---------- Mes informations / formulaires d'adresse ---------- */
+
+.famma-nl-acct .woocommerce-EditAccountForm,
+.famma-nl-acct .woocommerce-MyAccount-content form.edit-address,
+.famma-nl-acct .woocommerce-address-fields {
+	margin: 0;
+}
+
+.famma-nl-acct .woocommerce-EditAccountForm fieldset {
+	margin: 8px 0 14px;
+	padding: 16px;
+	border: 1px solid var(--famma-line);
+	border-radius: var(--acct-radius-lg);
+}
+
+.famma-nl-acct .woocommerce-EditAccountForm fieldset legend {
+	padding-inline: 6px;
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--famma-ink);
+}
+
+.famma-nl-acct .woocommerce-EditAccountForm .form-row-first,
+.famma-nl-acct .woocommerce-EditAccountForm .form-row-last {
+	float: none;
+	width: auto;
+}
+
+@media (min-width: 600px) {
+	.famma-nl-acct .woocommerce-EditAccountForm {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: 16px;
+	}
+
+	.famma-nl-acct .woocommerce-EditAccountForm > * {
+		grid-column: 1 / -1;
+	}
+
+	.famma-nl-acct .woocommerce-EditAccountForm > .form-row-first {
+		grid-column: 1;
+	}
+
+	.famma-nl-acct .woocommerce-EditAccountForm > .form-row-last {
+		grid-column: 2;
+	}
+
+	.famma-nl-acct .woocommerce-EditAccountForm > .clear {
+		display: none;
+	}
+}
+
+/* ---------- Mouvement ----------
+   Mêmes gestes que la maquette. Les classes famma-acct-intro (arrivée
+   dans le compte) et famma-acct-fwd / famma-acct-back (changement
+   d'onglet) sont posées sur <html> par le petit script de l'en-tête,
+   avant le premier affichage : rien ne clignote. */
+
+@media (prefers-reduced-motion: no-preference) {
+	.famma-nl-acct #customer_login.is-tabbed [role="tabpanel"]:not([hidden]) {
+		animation: famma-acct-in .32s var(--acct-ease) both;
+	}
+
+	/* Page de connexion : avantages en cascade, mascotte qui cligne */
+	.famma-acct-ben li {
+		animation: famma-acct-rise-ben 520ms var(--acct-spring) backwards;
+		animation-delay: calc(200ms + var(--i, 0) * 110ms);
+	}
+
+	.famma-acct-mascot__eye {
+		animation: famma-acct-blink 7s infinite, famma-acct-wink .6s cubic-bezier(.2, .8, .2, 1) 900ms;
+	}
+
+	.famma-acct-mascot__ant {
+		animation: famma-acct-antenna 7s infinite;
+	}
+
+	/* Arrivée : la carte monte, les compteurs suivent, l'anneau se remplit */
+	.famma-acct-intro .famma-acct-head {
+		animation: famma-acct-rise-head 560ms var(--acct-spring) backwards;
+	}
+
+	.famma-acct-intro .famma-acct-stat {
+		animation: famma-acct-rise-10 460ms var(--acct-spring) backwards;
+		animation-delay: 160ms;
+	}
+
+	.famma-acct-intro .famma-acct-stat:nth-child(2) {
+		animation-delay: 240ms;
+	}
+
+	.famma-acct-intro .famma-acct-stat:nth-child(3) {
+		animation-delay: 320ms;
+	}
+
+	.famma-acct-intro .famma-acct-ring__av {
+		animation: famma-acct-pop0 480ms var(--acct-spring) 300ms backwards;
+	}
+
+	.famma-acct-intro .famma-acct-ring__val {
+		animation: famma-acct-ring 900ms var(--acct-ease) backwards;
+	}
+
+	/* Changement d'onglet : le panneau arrive du côté de l'onglet choisi */
+	.famma-acct-fwd .woocommerce-MyAccount-content {
+		animation: famma-acct-from-end 380ms var(--acct-ease) backwards;
+	}
+
+	.famma-acct-back .woocommerce-MyAccount-content {
+		animation: famma-acct-from-start 380ms var(--acct-ease) backwards;
+	}
+
+	/* Blocs d'un panneau (formulaires, adresses) : en cascade */
+	.famma-nl-acct .woocommerce-MyAccount-content > :not(.famma-ocs):not(.woocommerce-pagination):not(.woocommerce-Addresses),
+	.famma-nl-acct .woocommerce-Addresses > .woocommerce-Address,
+	.famma-nl-acct .woocommerce-orders-table tbody tr {
+		animation: famma-acct-rise-box 460ms var(--acct-spring) 40ms backwards;
+	}
+
+	.famma-nl-acct .woocommerce-MyAccount-content > :not(.famma-ocs):not(.woocommerce-pagination):not(.woocommerce-Addresses):nth-child(2),
+	.famma-nl-acct .woocommerce-Addresses > .woocommerce-Address:nth-child(2),
+	.famma-nl-acct .woocommerce-orders-table tbody tr:nth-child(2) {
+		animation-delay: 100ms;
+	}
+
+	.famma-nl-acct .woocommerce-MyAccount-content > :not(.famma-ocs):not(.woocommerce-pagination):not(.woocommerce-Addresses):nth-child(3),
+	.famma-nl-acct .woocommerce-orders-table tbody tr:nth-child(3) {
+		animation-delay: 160ms;
+	}
+
+	.famma-nl-acct .woocommerce-MyAccount-content > :not(.famma-ocs):not(.woocommerce-pagination):not(.woocommerce-Addresses):nth-child(n+4),
+	.famma-nl-acct .woocommerce-orders-table tbody tr:nth-child(n+4) {
+		animation-delay: 220ms;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.famma-acct-seg__pill,
+	.famma-acct-ind {
+		transition: none;
+	}
+}
+
+@keyframes famma-acct-in {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes famma-acct-rise-ben {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+}
+
+@keyframes famma-acct-blink {
+	0%,
+	91%,
+	100% {
+		transform: scaleY(1);
+	}
+
+	95% {
+		transform: scaleY(.12);
+	}
+}
+
+@keyframes famma-acct-wink {
+	0%,
+	100% {
+		transform: scaleY(1);
+	}
+
+	40%,
+	60% {
+		transform: scaleY(.12);
+	}
+}
+
+@keyframes famma-acct-antenna {
+	0%,
+	88%,
+	100% {
+		transform: rotate(0);
+	}
+
+	91% {
+		transform: rotate(-9deg);
+	}
+
+	94% {
+		transform: rotate(7deg);
+	}
+
+	97% {
+		transform: rotate(-3deg);
+	}
+}
+
+@keyframes famma-acct-rise-head {
+	from {
+		opacity: 0;
+		transform: translateY(14px) scale(.98);
+	}
+}
+
+@keyframes famma-acct-rise-10 {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+}
+
+@keyframes famma-acct-rise-box {
+	from {
+		opacity: 0;
+		transform: translateY(12px) scale(.97);
+	}
+}
+
+@keyframes famma-acct-pop0 {
+	from {
+		transform: scale(0);
+	}
+}
+
+@keyframes famma-acct-ring {
+	from {
+		stroke-dashoffset: 276.46;
+	}
+}
+
+@keyframes famma-acct-from-end {
+	from {
+		opacity: 0;
+		transform: translateX(28px);
+	}
+}
+
+@keyframes famma-acct-from-start {
+	from {
+		opacity: 0;
+		transform: translateX(-28px);
+	}
+}
+
+/* En arabe, « après » est à gauche */
+[dir="rtl"] .famma-acct-fwd .woocommerce-MyAccount-content {
+	animation-name: famma-acct-from-start;
+}
+
+[dir="rtl"] .famma-acct-back .woocommerce-MyAccount-content {
+	animation-name: famma-acct-from-end;
+}

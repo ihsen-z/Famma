@@ -43,7 +43,7 @@ final class Visitor_Inputs_Collector {
 	private const MAX_BODY = 4096;
 
 	/**
-	 * Envois acceptés par empreinte d'IP sur dix minutes.
+	 * Envois acceptés par groupe d'adresses sur dix minutes (`Visitor_Context::beacon_limited`).
 	 */
 	private const RATE_LIMIT = 60;
 
@@ -146,7 +146,7 @@ final class Visitor_Inputs_Collector {
 		}
 		$visitor = strtolower( Visitor_Context::text( $data['v'], 36 ) );
 		$session = strtolower( Visitor_Context::text( $data['s'], 36 ) );
-		if ( ! Visitor_Context::is_uuid( $visitor ) || ! Visitor_Context::is_uuid( $session ) || Visitor_Context::rate_limited( 'famma_vi_', self::RATE_LIMIT ) ) {
+		if ( ! Visitor_Context::is_uuid( $visitor ) || ! Visitor_Context::is_uuid( $session ) || Visitor_Context::beacon_limited( 'vi', self::RATE_LIMIT ) ) {
 			return $done;
 		}
 		$fields = array();
@@ -160,6 +160,8 @@ final class Visitor_Inputs_Collector {
 			return $done;
 		}
 		$src = isset( $data['src'] ) && is_array( $data['src'] ) ? $data['src'] : array();
+		// Cookies Meta du visiteur (requête du navigateur) : reportés sur la commande d'un panier récupéré.
+		$meta = Capi_Recovered_Cart::request_cookies();
 		$store->save(
 			array(
 				'visitor_id' => $visitor,
@@ -171,6 +173,8 @@ final class Visitor_Inputs_Collector {
 				'campaign'   => Visitor_Context::text( $src['campaign'] ?? '', 100 ),
 				'content'    => Visitor_Context::text( $src['content'] ?? '', 100 ),
 				'device'     => Visitor_Context::device(),
+				'fbc'        => $meta['fbc'],
+				'fbp'        => $meta['fbp'],
 			),
 			$fields
 		);

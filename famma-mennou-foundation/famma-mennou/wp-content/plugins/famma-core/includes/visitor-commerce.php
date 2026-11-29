@@ -147,6 +147,7 @@ final class Visitor_Commerce {
 					'event'      => $event,
 					'device'     => Visitor_Context::device(),
 					'ip_hash'    => Visitor_Context::ip_hash(),
+					'ip'         => Visitor_Context::stored_ip(),
 				),
 			)
 		);
@@ -163,6 +164,10 @@ final class Visitor_Commerce {
 	 */
 	public function add_to_cart( $key, $product_id, $quantity, $variation ): void {
 		unset( $key );
+		// Faux : ajout qui n'en est pas un (échange contre un lot, `Cart_Lot`).
+		if ( ! apply_filters( 'famma_cart_add_counts', true ) ) {
+			return;
+		}
 		$this->record(
 			'add_to_cart',
 			array(

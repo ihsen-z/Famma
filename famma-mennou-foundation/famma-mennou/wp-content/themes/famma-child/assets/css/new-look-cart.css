@@ -1,0 +1,887 @@
+/*
+ * FAMMA — panier, nouveau look, case `cart_look` (maquette panier du 14/11).
+ *
+ * Chargée après `cart.css`, seulement sur le panier et case cochée
+ * (inc/new-look-cart.php). Chaque règle est préfixée par la classe du corps
+ * `famma-nl-cart-look` : elle passe devant `cart.css` sans `!important`, et la
+ * case décochée rend le panier d'avant.
+ *
+ * Ce qui change :
+ * - la carte d'article : corbeille ronde dans le coin, nom sur toute la
+ *   largeur, quantité et total en bas ;
+ * - la mise en page : `.cart-collaterals` passe en `display: contents`, ses
+ *   deux enfants (récapitulatif, aide WhatsApp) se rangent dans la grille de
+ *   Kadence. Sur ordinateur, le récapitulatif occupe seul la colonne de
+ *   droite et reste à l'écran, l'aide passe sous les articles ;
+ * - les ventes croisées, que Kadence sort de `.cart-collaterals` pour les
+ *   poser sous la grille : rangée qui défile sur téléphone ;
+ * - le panier vide avec la mascotte.
+ *
+ * Les blocs que WooCommerce remplace à chaque mise à jour (formulaire et
+ * `.cart_totals`) gardent leurs classes : rien ici ne dépend d'un script.
+ * Propriétés logiques seulement (arabe).
+ */
+
+/* ------------------------------------------------------------
+   Phrase sous l'en-tête
+   ------------------------------------------------------------ */
+
+.famma-nl-cart-look .famma-cart-lead {
+	margin: 0 0 var(--sp-4);
+	color: var(--famma-text-2);
+	font-size: 0.9375rem;
+	line-height: 1.5;
+	text-wrap: pretty;
+}
+
+/* « 0 DT » en vert, comme les tuiles. */
+.famma-nl-cart-look .famma-cart-lead__zero {
+	color: var(--famma-success-700);
+	font-weight: var(--fw-bold);
+}
+
+/* ------------------------------------------------------------
+   En-tête : mascotte, « Mon panier », pastille du nombre
+   d'articles, étapes nommées sur téléphone
+   ------------------------------------------------------------ */
+
+.famma-nl-cart-look .famma-tunnel-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	column-gap: 12px;
+}
+
+.famma-nl-cart-look .famma-tunnel-head > .famma-tunnel-head__crumbs,
+.famma-nl-cart-look .famma-tunnel-head > .famma-steps {
+	flex-basis: 100%;
+}
+
+.famma-nl-cart-look .famma-cart-mascot {
+	display: inline-flex;
+	margin-block-start: 18px;
+	color: var(--famma-ink);
+}
+
+.famma-nl-cart-look .famma-cart-mascot .famma-acct-mascot {
+	inline-size: 44px;
+	block-size: 44px;
+}
+
+.famma-nl-cart-look .famma-tunnel-head > .famma-tunnel-head__sub {
+	margin-block-start: 18px;
+	padding: 4px 12px;
+	border-radius: 999px;
+	background: var(--famma-surface-icon);
+	color: var(--famma-text-2);
+	font-size: var(--fs-card-meta);
+	font-weight: var(--fw-semibold);
+	white-space: nowrap;
+}
+
+.famma-nl-cart-look .famma-tunnel-head > .famma-tunnel-head__sub:empty {
+	display: none;
+}
+
+/*
+ * Téléphone : les noms des trois étapes restent lisibles, en plus petit,
+ * à partir de 360 px (en dessous, le thème ne garde que l'étape en cours).
+ */
+@media (min-width: 360px) and (max-width: 479px) {
+	.famma-nl-cart-look .famma-steps {
+		gap: 6px;
+	}
+
+	.famma-nl-cart-look .famma-steps__item {
+		gap: 6px;
+		font-size: 0.8125rem;
+	}
+
+	.famma-nl-cart-look .famma-steps__item + .famma-steps__item::before {
+		inline-size: 10px;
+	}
+
+	.famma-nl-cart-look .famma-steps__dot {
+		inline-size: 24px;
+		block-size: 24px;
+	}
+
+	.famma-nl-cart-look .famma-steps__item:not(.is-current) .famma-steps__label {
+		position: static;
+		inline-size: auto;
+		block-size: auto;
+		overflow: visible;
+		clip-path: none;
+	}
+}
+
+/* ------------------------------------------------------------
+   Promesses du récapitulatif, avec leur icône
+   ------------------------------------------------------------ */
+
+.famma-nl-cart-look .famma-reassure--look .famma-reassure__item {
+	grid-template-columns: 18px minmax(0, 1fr);
+	align-items: center;
+}
+
+.famma-nl-cart-look .famma-reassure--look .famma-reassure__item::before {
+	content: none;
+}
+
+.famma-nl-cart-look .famma-reassure--look .famma-reassure__icon {
+	inline-size: 18px;
+	block-size: 18px;
+	color: var(--famma-orange);
+}
+
+/* ------------------------------------------------------------
+   Encart WhatsApp : bouton « Écrire sur WhatsApp »
+   ------------------------------------------------------------ */
+
+.famma-nl-cart-look .famma-tunnel-help {
+	flex-wrap: wrap;
+}
+
+.famma-nl-cart-look .famma-tunnel-help__body {
+	flex: 1 1 0;
+	min-inline-size: 0;
+}
+
+.famma-tunnel-help__cta {
+	display: flex;
+	flex-basis: 100%;
+	align-items: center;
+	justify-content: center;
+	min-block-size: 48px;
+	padding: 10px 16px;
+	border: 1.5px solid var(--famma-whatsapp);
+	border-radius: var(--famma-radius);
+	color: var(--famma-success-700);
+	font-size: var(--fs-small);
+	font-weight: var(--fw-semibold);
+}
+
+.famma-tunnel-help:hover .famma-tunnel-help__cta,
+.famma-tunnel-help:focus-visible .famma-tunnel-help__cta {
+	background: var(--famma-success-soft);
+}
+
+/* ------------------------------------------------------------
+   Grille de la page
+   ------------------------------------------------------------ */
+
+.famma-nl-cart-look.woocommerce-cart .kadence-woo-cart-form-wrap {
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-areas:
+		"form"
+		"tot"
+		"help";
+	row-gap: var(--sp-6);
+}
+
+.famma-nl-cart-look.woocommerce-cart .kadence-woo-cart-form-wrap > form {
+	grid-area: form;
+}
+
+.famma-nl-cart-look.woocommerce-cart .kadence-woo-cart-form-wrap > .cart-collaterals {
+	display: contents;
+}
+
+.famma-nl-cart-look.woocommerce-cart .cart-collaterals .cart_totals {
+	grid-area: tot;
+	border-radius: var(--famma-radius-lg);
+	box-shadow: var(--elev-1);
+}
+
+.famma-nl-cart-look.woocommerce-cart .cart-collaterals > .famma-tunnel-help {
+	grid-area: help;
+	margin: 0;
+	border-radius: var(--famma-radius-lg);
+}
+
+@media (min-width: 1000px) {
+	.famma-nl-cart-look.woocommerce-cart .kadence-woo-cart-form-wrap {
+		grid-template-columns: minmax(0, 1fr) 360px;
+		grid-template-rows: auto 1fr;
+		grid-template-areas:
+			"form tot"
+			"help tot";
+		column-gap: var(--sp-8);
+	}
+
+	/* Collant sur le récapitulatif seul : `.cart-collaterals` n'a plus de boîte. */
+	.famma-nl-cart-look.woocommerce-cart .kadence-woo-cart-form-wrap > .cart-collaterals {
+		position: static;
+	}
+
+	.famma-nl-cart-look.woocommerce-cart .cart-collaterals .cart_totals {
+		position: sticky;
+		inset-block-start: calc(var(--header-h) + var(--sp-6));
+		align-self: start;
+	}
+}
+
+/* ------------------------------------------------------------
+   Carte d'article
+   ------------------------------------------------------------ */
+
+.famma-nl-cart-look.woocommerce-cart table.shop_table.cart tr.cart_item {
+	position: relative;
+	grid-template-columns: 84px minmax(0, 1fr) auto;
+	grid-template-rows: auto auto 1fr auto;
+	grid-template-areas:
+		"thumb name  name"
+		"thumb price price"
+		"thumb .     ."
+		"qty   qty   total";
+	gap: 4px 14px;
+	padding: 14px;
+	border-radius: var(--famma-radius-lg);
+	box-shadow: var(--elev-1);
+}
+
+/* Place pour la corbeille, dans le coin de la carte. */
+.famma-nl-cart-look.woocommerce-cart table.shop_table.cart tr.cart_item td.product-name {
+	gap: 4px;
+	padding-inline-end: 36px;
+}
+
+.famma-nl-cart-look.woocommerce-cart table.shop_table.cart td.product-name > a {
+	font-weight: var(--fw-semibold);
+	line-height: 1.35;
+	unicode-bidi: plaintext;
+	text-wrap: pretty;
+}
+
+.famma-nl-cart-look.woocommerce-cart table.shop_table.cart tr.cart_item td.product-quantity,
+.famma-nl-cart-look.woocommerce-cart table.shop_table.cart tr.cart_item td.product-subtotal {
+	align-self: end;
+	margin-block-start: var(--sp-3);
+}
+
+.famma-nl-cart-look.woocommerce-cart table.shop_table.cart tr.cart_item td.product-quantity {
+	justify-self: start;
+}
+
+.famma-nl-cart-look.woocommerce-cart table.shop_table.cart tr.cart_item td.product-subtotal {
+	justify-self: end;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Prix barré sous le total de la ligne, pas à côté : il poussait le total
+   contre le sélecteur sur téléphone. */
+.famma-nl-cart-look.woocommerce-cart table.shop_table.cart td.product-subtotal .famma-cart__old {
+	display: block;
+	margin-inline-start: 0;
+	text-align: end;
+}
+
+/* Bouton rond (corbeille) dans le coin : le libellé « Supprimer » reste lu par les
+   lecteurs d'écran (et le lien garde l'`aria-label` de WooCommerce). */
+.famma-nl-cart-look.woocommerce-cart table.shop_table.cart tr.cart_item td.product-remove {
+	position: absolute;
+	inset-block-start: 6px;
+	inset-inline-end: 6px;
+	z-index: 1;
+}
+
+.famma-nl-cart-look.woocommerce-cart table.shop_table.cart td.product-remove a.remove {
+	justify-content: center;
+	inline-size: 44px;
+	block-size: 44px;
+	min-block-size: 0;
+	border-radius: 50%;
+	transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
+}
+
+.famma-nl-cart-look.woocommerce-cart table.shop_table.cart td.product-remove a.remove:hover,
+.famma-nl-cart-look.woocommerce-cart table.shop_table.cart td.product-remove a.remove:focus-visible {
+	background: var(--famma-danger-soft) !important; /* `!important` : contre celui de cart.css (et de WooCommerce). */
+}
+
+.famma-nl-cart-look.woocommerce-cart table.shop_table.cart td.product-remove a.remove span {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.famma-nl-cart-look.woocommerce-cart table.shop_table.cart td.product-remove .famma-icon {
+	inline-size: 18px;
+	block-size: 18px;
+}
+
+@media (min-width: 600px) {
+	.famma-nl-cart-look.woocommerce-cart table.shop_table.cart tr.cart_item {
+		grid-template-columns: 112px minmax(0, 1fr) auto;
+		grid-template-rows: auto auto 1fr;
+		grid-template-areas:
+			"thumb name  name"
+			"thumb price price"
+			"thumb qty   total";
+		column-gap: 18px;
+		padding: var(--sp-4);
+	}
+
+	.famma-nl-cart-look.woocommerce-cart table.shop_table.cart tr.cart_item td.product-price {
+		justify-self: start;
+	}
+}
+
+/* ------------------------------------------------------------
+   « Complétez votre commande » : rangée qui défile sur téléphone
+   ------------------------------------------------------------ */
+
+.famma-nl-cart-look.woocommerce-cart .cross-sells > h2 {
+	margin-block-end: var(--sp-3);
+}
+
+.famma-nl-cart-look.woocommerce-cart .cross-sells ul.products {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(160px, 58%);
+	grid-template-columns: none;
+	gap: var(--sp-3);
+	margin: 0;
+	padding-block-end: 6px;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: thin;
+}
+
+.famma-nl-cart-look.woocommerce-cart .cross-sells ul.products > li.product {
+	inline-size: auto;
+	margin: 0;
+	scroll-snap-align: start;
+}
+
+@media (min-width: 640px) {
+	.famma-nl-cart-look.woocommerce-cart .cross-sells ul.products {
+		grid-auto-flow: row;
+		grid-auto-columns: auto;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		overflow: visible;
+	}
+}
+
+@media (min-width: 1000px) {
+	.famma-nl-cart-look.woocommerce-cart .cross-sells ul.products {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+
+/* ------------------------------------------------------------
+   Panier vide : la mascotte à la place de l'icône
+   ------------------------------------------------------------ */
+
+.famma-cart-empty--look .famma-acct-mascot {
+	inline-size: 96px;
+	block-size: 96px;
+	color: var(--famma-ink);
+}
+
+.famma-cart-empty--look .famma-acct-mascot__eye {
+	transform-box: fill-box;
+	transform-origin: center;
+}
+
+.famma-cart-empty--look .famma-acct-mascot__ant {
+	transform-box: view-box;
+	transform-origin: 54px 28px;
+}
+
+.famma-cart-empty--look .famma-cart-empty__title {
+	font-size: 1.375rem;
+	font-weight: var(--fw-bold);
+}
+
+/* « Aller à la boutique » fléché, la flèche suit le sens de lecture. */
+.famma-nl-cart-look .return-to-shop .button::after {
+	content: "";
+	display: inline-block;
+	inline-size: 18px;
+	block-size: 18px;
+	margin-inline-start: 10px;
+	vertical-align: -3px;
+	background: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+[dir="rtl"] .famma-nl-cart-look .return-to-shop .button::after {
+	transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.famma-cart-empty--look .famma-acct-mascot__eye {
+		animation: famma-cart-blink 7s infinite;
+	}
+
+	.famma-cart-empty--look .famma-acct-mascot__ant {
+		animation: famma-cart-antenna 7s infinite;
+	}
+}
+
+@keyframes famma-cart-blink {
+	0%,
+	91%,
+	100% {
+		transform: scaleY(1);
+	}
+
+	95% {
+		transform: scaleY(0.12);
+	}
+}
+
+@keyframes famma-cart-antenna {
+	0%,
+	88%,
+	100% {
+		transform: rotate(0);
+	}
+
+	91% {
+		transform: rotate(-9deg);
+	}
+
+	94% {
+		transform: rotate(7deg);
+	}
+}
+
+/* ------------------------------------------------------------
+   Case `cart_split` : « Aujourd'hui 0 DT » / « À la réception »
+   ------------------------------------------------------------ */
+
+.famma-cart-split {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: var(--sp-2);
+	margin-block-end: var(--sp-3);
+}
+
+.famma-cart-split .famma-cart-split__tile {
+	display: grid;
+	align-content: start;
+	gap: 1px;
+	margin: 0;
+	padding: var(--sp-3);
+	border-radius: var(--famma-radius);
+	font-variant-numeric: tabular-nums;
+	line-height: 1.35;
+}
+
+.famma-cart-split__label {
+	font-size: var(--fs-card-meta);
+	font-weight: var(--fw-semibold);
+}
+
+.famma-cart-split__sum {
+	font-size: 1.375rem;
+	font-weight: var(--fw-bold);
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
+.famma-cart-split__note {
+	font-size: var(--fs-caption);
+}
+
+.famma-cart-split__tile--now {
+	background: var(--famma-success-soft);
+	color: var(--famma-ink);
+}
+
+.famma-cart-split__tile--now .famma-cart-split__sum {
+	color: var(--famma-success-700);
+}
+
+.famma-cart-split__tile--now .famma-cart-split__label,
+.famma-cart-split__tile--now .famma-cart-split__note {
+	color: var(--famma-text-2);
+}
+
+.famma-cart-split__tile--rec {
+	background: var(--famma-blue);
+	color: var(--famma-white);
+}
+
+.famma-cart-split__tile--rec .famma-cart-split__label,
+.famma-cart-split__tile--rec .famma-cart-split__note {
+	color: var(--famma-on-dark);
+}
+
+/* Un total long (milliers, trois décimales) passe à la ligne plutôt que de
+   déborder de sa tuile. */
+@media (max-width: 380px) {
+	.famma-cart-split__sum {
+		font-size: 1.125rem;
+	}
+}
+
+/* ------------------------------------------------------------
+   Case `cart_dock` : barre du bas sur téléphone
+   ------------------------------------------------------------ */
+
+.famma-cart-dock {
+	--famma-cart-dock-h: 62px;
+
+	position: fixed;
+	inset-inline: calc(10px + env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-right, 0px));
+	inset-block-end: calc(10px + env(safe-area-inset-bottom, 0px));
+	z-index: 300;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--sp-3);
+	max-inline-size: 560px;
+	min-block-size: var(--famma-cart-dock-h);
+	margin-inline: auto;
+	padding-block: 7px;
+	padding-inline: 14px 7px;
+	border: 1px solid var(--famma-overlay-line);
+	border-radius: 14px;
+	background: var(--famma-blue);
+	color: var(--famma-white);
+	box-shadow: var(--elev-3);
+	transition: transform var(--dur-slide) var(--ease-out), opacity var(--dur-slide) var(--ease-out);
+}
+
+.famma-cart-dock[hidden] {
+	display: none;
+}
+
+/* Le vrai bouton est à l'écran : la barre descend hors de la vue. */
+.famma-cart-dock.is-away {
+	opacity: 0;
+	transform: translateY(calc(100% + 16px));
+	pointer-events: none;
+}
+
+.famma-cart-dock .famma-cart-dock__sums {
+	display: grid;
+	gap: 1px;
+	min-inline-size: 0;
+	margin: 0;
+	font-size: var(--fs-card-meta);
+	line-height: 1.3;
+	font-variant-numeric: tabular-nums;
+}
+
+.famma-cart-dock__row {
+	display: flex;
+	gap: 6px;
+	white-space: nowrap;
+}
+
+.famma-cart-dock__label {
+	color: var(--famma-on-dark);
+}
+
+.famma-cart-dock__zero,
+.famma-cart-dock__total {
+	font-weight: var(--fw-bold);
+}
+
+/* Vert clair sur marine : le zéro est le chiffre qu'on veut voir retenu. */
+.famma-cart-dock__zero {
+	color: var(--famma-success-on-dark);
+}
+
+.famma-cart-dock__go {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: var(--sp-2);
+	min-block-size: 48px;
+	padding-inline: 16px 12px;
+	border-radius: 9px;
+	background: var(--famma-orange);
+	color: var(--famma-on-orange);
+	font-size: var(--fs-small);
+	font-weight: var(--fw-bold);
+	text-decoration: none;
+	white-space: nowrap;
+	transition: background-color var(--dur-base) var(--ease-out);
+}
+
+.famma-cart-dock__go:hover,
+.famma-cart-dock__go:focus-visible {
+	background: var(--famma-orange-600);
+	color: var(--famma-on-orange);
+}
+
+.famma-cart-dock__go:focus-visible {
+	outline: 3px solid var(--famma-white);
+	outline-offset: 2px;
+}
+
+.famma-cart-dock__go .famma-icon {
+	inline-size: 16px;
+	block-size: 16px;
+}
+
+:root[dir="rtl"] .famma-cart-dock {
+	font-family: var(--famma-font-ar);
+}
+
+/* La barre ne cache jamais le bas de page. */
+body.famma-cart-dock-on {
+	padding-block-end: calc(62px + 24px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Sur ordinateur, le récapitulatif reste déjà à l'écran. */
+@media (min-width: 1000px) {
+	.famma-cart-dock {
+		display: none;
+	}
+
+	body.famma-cart-dock-on {
+		padding-block-end: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.famma-cart-dock {
+		transition: none;
+	}
+}
+
+/* ------------------------------------------------------------
+   Case `cart_promo` : code promo replié
+   ------------------------------------------------------------ */
+
+.famma-cart-promo {
+	order: -2;
+	display: flex;
+	flex-basis: 100%;
+	align-items: center;
+	gap: 10px;
+	min-block-size: 44px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--famma-ink);
+	font: inherit;
+	font-size: 0.90625rem;
+	font-weight: var(--fw-semibold);
+	text-align: start;
+	cursor: pointer;
+}
+
+.famma-cart-promo[hidden] {
+	display: none;
+}
+
+.famma-cart-promo .famma-icon {
+	inline-size: 18px;
+	block-size: 18px;
+	color: var(--famma-orange-700);
+}
+
+.famma-cart-promo .famma-cart-promo__chev {
+	margin-inline-start: auto;
+	color: var(--famma-text-3);
+	transition: transform var(--dur-base) var(--ease-out);
+}
+
+.famma-cart-promo[aria-expanded="true"] .famma-cart-promo__chev {
+	transform: rotate(180deg);
+}
+
+.famma-cart-promo:focus-visible {
+	outline: 3px solid var(--famma-orange);
+	outline-offset: 3px;
+	border-radius: 6px;
+}
+
+/* Le bouton remplace le titre « Code promo » de inc/cart.php. */
+.famma-cart-promo-box .famma-cart__coupon-title {
+	display: none;
+}
+
+/* Sélecteur long : il doit passer devant `display: flex` posé par cart.css. */
+.woocommerce-cart table.shop_table.cart td.actions .coupon.famma-cart-promo-box.is-folded {
+	padding-block: 6px;
+}
+
+.woocommerce-cart table.shop_table.cart td.actions .coupon.is-folded > :not(.famma-cart-promo) {
+	display: none;
+}
+
+/* ------------------------------------------------------------
+   Case `cart_save` : « Mettre de côté »
+   ------------------------------------------------------------ */
+
+.famma-cart-save {
+	display: inline-flex;
+	align-items: center;
+	align-self: flex-start;
+	gap: 6px;
+	min-block-size: 44px;
+	margin-block: -6px -10px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--famma-text-2);
+	font: inherit;
+	font-size: var(--fs-chrome-body);
+	font-weight: var(--fw-semibold);
+	cursor: pointer;
+	transition: color var(--dur-base) var(--ease-out);
+}
+
+.famma-cart-save[hidden] {
+	display: none;
+}
+
+.famma-cart-save .famma-icon {
+	inline-size: 16px;
+	block-size: 16px;
+}
+
+.famma-cart-save:hover,
+.famma-cart-save:focus-visible {
+	color: var(--famma-orange-700);
+}
+
+.famma-cart-save:focus-visible {
+	outline: 3px solid var(--famma-orange);
+	outline-offset: 2px;
+	border-radius: 6px;
+}
+
+.famma-cart-save:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+/* « Gardé dans Ma sélection », devant le message de retrait. Kadence range
+   le message en colonne inversée : `order` le garde en tête. */
+.famma-cart-saved {
+	order: 2;
+	margin-inline-end: 6px;
+	font-weight: var(--fw-semibold);
+}
+
+/* ------------------------------------------------------------
+   Case `cart_lot` : « Passer au lot »
+   Sélecteurs renforcés : Kadence et WooCommerce donnent une marge aux
+   paragraphes et une couleur aux liens de la cellule du nom.
+   ------------------------------------------------------------ */
+
+.famma-cart-lot {
+	display: grid;
+	gap: 8px;
+	margin-block-start: var(--sp-2);
+	padding: 10px 12px;
+	border: 1.5px dashed var(--famma-orange);
+	border-radius: var(--famma-radius);
+	background: color-mix(in srgb, var(--famma-orange) 7%, var(--famma-white));
+}
+
+.woocommerce-cart table.shop_table.cart .famma-cart-lot__q {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin: 0;
+	font-size: var(--fs-chrome-body);
+	line-height: 1.4;
+}
+
+.famma-cart-lot__q .famma-icon {
+	flex: none;
+	inline-size: 20px;
+	block-size: 20px;
+	margin-block-start: 1px;
+	color: var(--famma-orange-700);
+}
+
+.famma-cart-lot__q b {
+	font-weight: var(--fw-bold);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/* Étroit (cellule du nom sur téléphone) : le gain passe sous le libellé. */
+.woocommerce-cart table.shop_table.cart a.famma-cart-lot__go {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 6px 10px;
+	min-block-size: 48px;
+	padding: 7px 12px;
+	border-radius: var(--famma-radius);
+	background: var(--famma-blue);
+	color: var(--famma-white);
+	font-size: var(--fs-chrome-body);
+	font-weight: var(--fw-semibold);
+	text-align: center;
+	text-decoration: none;
+	transition: transform var(--dur-fast, 120ms) var(--ease-out);
+}
+
+.woocommerce-cart table.shop_table.cart a.famma-cart-lot__go:hover,
+.woocommerce-cart table.shop_table.cart a.famma-cart-lot__go:focus-visible {
+	color: var(--famma-white);
+	text-decoration: none;
+}
+
+.woocommerce-cart table.shop_table.cart a.famma-cart-lot__go:active {
+	transform: scale(0.97);
+}
+
+.woocommerce-cart table.shop_table.cart a.famma-cart-lot__go:focus-visible {
+	outline: 3px solid var(--famma-orange);
+	outline-offset: 2px;
+}
+
+/* Très étroit : « Vous gardez » et le montant peuvent passer sur deux lignes,
+   le montant jamais coupé. */
+.famma-cart-lot > * {
+	min-inline-size: 0;
+}
+
+.famma-cart-lot__keep {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0 0.25em;
+	max-inline-size: 100%;
+	min-block-size: 32px;
+	padding: 4px 10px;
+	border-radius: 16px;
+	background: #6FDB9C;
+	color: #0B1F3A;
+	font-size: 0.8125rem;
+	font-weight: var(--fw-bold);
+	font-variant-numeric: tabular-nums;
+}
+
+.famma-cart-lot__keep .woocommerce-Price-amount {
+	color: inherit;
+	white-space: nowrap;
+}
+
+/* Plus large : la pilule de la maquette, calée au début de la ligne. */
+@media (min-width: 600px) {
+	.woocommerce-cart table.shop_table.cart a.famma-cart-lot__go {
+		justify-self: start;
+		justify-content: space-between;
+		padding-block: 6px;
+		padding-inline: 16px 6px;
+		border-radius: 999px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.woocommerce-cart table.shop_table.cart a.famma-cart-lot__go {
+		transition: none;
+	}
+}

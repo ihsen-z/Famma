@@ -32,15 +32,12 @@ l5_check( 'rouge' === $state['statut'] && in_array( 'heartbeat', $codes( $state 
 l5_check( 1 === count( $GLOBALS['wp_test_mail'] ) && ! str_contains( $GLOBALS['wp_test_mail'][0][2], 'QA-L5-FAKE-TOKEN' ), 'V6: one e-mail on the switch to red, without the token.' );
 $GLOBALS['wp_test_options']['famma_capi_heartbeat'] = $now;
 Capi_Health::evaluate( $now + 60 );
+l5_check( 2 === count( $GLOBALS['wp_test_mail'] ) && str_contains( $GLOBALS['wp_test_mail'][1][2], 'revenue au vert' ), 'Lot 4: back to green after a red e-mail → one recovery e-mail.' );
 $GLOBALS['wp_test_options']['famma_capi_heartbeat'] = $now - 40 * 3600;
 Capi_Health::evaluate( $now + 120 );
-l5_check( 1 === count( $GLOBALS['wp_test_mail'] ), 'V6: two switches to red within 24 h → a single e-mail.' );
+l5_check( 2 === count( $GLOBALS['wp_test_mail'] ), 'V6: two switches to red within 24 h → a single red e-mail.' );
 Capi_Health::evaluate( $now + 86400 + 60 );
-$GLOBALS['wp_test_options']['famma_capi_heartbeat'] = $now + 86400;
-Capi_Health::evaluate( $now + 86400 + 120 );
-$GLOBALS['wp_test_options']['famma_capi_heartbeat'] = $now - 40 * 3600;
-Capi_Health::evaluate( $now + 86400 + 180 );
-l5_check( 2 === count( $GLOBALS['wp_test_mail'] ), 'V6: after 24 h, a new switch to red sends a new e-mail.' );
+l5_check( 3 === count( $GLOBALS['wp_test_mail'] ) && str_contains( $GLOBALS['wp_test_mail'][2][2], 'est passée au rouge' ), 'V6: after 24 h, the red state still on sends a new e-mail.' );
 
 // V6 — delivered order without Purchase for more than 24 h; test orders excluded.
 l5_reset();
@@ -76,13 +73,20 @@ $legacy->paid_at    = ( new DateTimeImmutable() )->setTimestamp( $now - 25 * 360
 $collected          = new WC_Order( 6101 );
 $collected->status  = 'completed';
 $collected->paid_at = $legacy->paid_at;
-$collected->meta    = array( '_famma_cod_paid' => 'yes' );
+$collected->meta    = array(
+	'_famma_cod_paid'            => 'yes',
+	Order_Statuses::DELIVERED_AT => (string) ( $now - 26 * 3600 ), // Livrée, then Terminée.
+);
+$skipped            = new WC_Order( 6104 ); // Terminée without ever passing through Livrée (decision of 24/11/2026).
+$skipped->status    = 'completed';
+$skipped->paid_at   = $legacy->paid_at;
+$skipped->meta      = array( '_famma_cod_paid' => 'yes' );
 $card               = new WC_Order( 6102 );
 $card->status       = 'completed';
 $card->payment      = 'stripe';
 $card->paid_at      = $legacy->paid_at;
-l5_check( 'not_collected' === Order_Statuses::purchase_ineligibility( $legacy ) && '' === Order_Statuses::purchase_ineligibility( $collected ) && 'not_delivered' === Order_Statuses::purchase_ineligibility( $card ) && '' === Order_Statuses::purchase_ineligibility( new WC_Order( 6103 ) ), 'One Purchase rule: delivered or collected COD « Terminée » expected; not collected → not_collected; other payment → not_delivered.' );
-$GLOBALS['wc_test_order_query'] = array( $legacy, $card );
+l5_check( 'not_collected' === Order_Statuses::purchase_ineligibility( $legacy ) && '' === Order_Statuses::purchase_ineligibility( $collected ) && 'not_delivered' === Order_Statuses::purchase_ineligibility( $card ) && 'not_via_delivered' === Order_Statuses::purchase_ineligibility( $skipped ) && '' === Order_Statuses::purchase_ineligibility( new WC_Order( 6103 ) ), 'One Purchase rule: delivered, or collected COD « Terminée » that went through « Livrée », expected; not collected → not_collected; Terminée without Livrée → not_via_delivered; other payment → not_delivered.' );
+$GLOBALS['wc_test_order_query'] = array( $legacy, $skipped, $card );
 $state                          = Capi_Health::evaluate( $now );
 l5_check( 'vert' === $state['statut'] && ! in_array( 'purchase_missing', $codes( $state ), true ) && array() === $GLOBALS['wp_test_mail'], 'V6: a « Terminée » order never collected is not a missing Purchase: no red, no e-mail.' );
 $GLOBALS['wc_test_order_query'] = array( $legacy, $collected, $card );

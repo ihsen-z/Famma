@@ -33,10 +33,13 @@ namespace Famma\Core {
 		public static function is_uuid( string $value ): bool {
 			return 1 === preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/D', $value );
 		}
+		public static function stored_ip(): string {
+			return '';
+		}
 		public static function ip_hash(): string {
 			return 'hash';
 		}
-		public static function rate_limited( string $prefix, int $limit ): bool {
+		public static function beacon_limited( string $route, int $limit, int $cost = 1, int $now = 0 ): bool {
 			return false;
 		}
 		public static function path( $value ): string {

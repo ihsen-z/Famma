@@ -13,6 +13,8 @@
  * droits du jeton à vérifier ou sonde indisponible (`Capi_Probe_Verdict`),
  * Purchase manquant qu'aucun renvoi ne peut plus rattraper
  * (`Capi_Purchase_Gaps`).
+ * Lot 4 de la phase B : OrderPlaced sans accusé 30 min après la commande,
+ * rouge tant qu'un renvoi est possible, orange sinon (`Capi_Orderplaced_Watch`).
  *
  * @package Famma\Core
  */
@@ -53,6 +55,10 @@ final class Capi_Health_Rules {
 		if ( isset( $signals['contract'] ) && $now - (int) ( $signals['contract']['at'] ?? 0 ) < Capi_Health::SIGNAL_WINDOW ) {
 			$reasons[] = self::reason( 'contract', 'orange', (string) (int) ( $signals['contract']['code'] ?? 0 ) );
 		}
+		// Purchase retardé qu'Action Scheduler n'a pas pu planifier (parti tout de suite, sans le délai de vérification).
+		if ( isset( $signals['purchase_unqueued'] ) && $now - (int) ( $signals['purchase_unqueued']['at'] ?? 0 ) < Capi_Health::SIGNAL_WINDOW ) {
+			$reasons[] = self::reason( 'purchase_unqueued', 'orange', (string) (int) ( $signals['purchase_unqueued']['order_id'] ?? 0 ) );
+		}
 		if ( isset( $signals['registry_unavailable'] ) || '1' !== (string) get_option( 'famma_capi_registry_version', '' ) ) {
 			$reasons[] = self::reason( 'registry', 'rouge' );
 		}
@@ -73,6 +79,10 @@ final class Capi_Health_Rules {
 		if ( $gaps['lost'] > 0 ) {
 			$reasons[] = self::reason( 'purchase_lost', 'orange', (string) $gaps['lost'] );
 		}
+		// Lot 4 (D3) : OrderPlaced sans accusé 30 min après la commande, commandes nommées.
+		if ( $configured && $cfg->meta_sending_allowed() ) {
+			$reasons = array_merge( $reasons, Capi_Orderplaced_Watch::reasons( $now ) );
+		}
 		$version = Capi_Graph_Version::status( $cfg->meta_graph_version(), $now );
 		if ( 'critical' === $version['level'] ) {
 			$reasons[] = self::reason( 'version_critical', 'rouge', $cfg->meta_graph_version() );
@@ -90,7 +100,10 @@ final class Capi_Health_Rules {
 		if ( Capi_Signals::test_mode_enabled() && ! Config::valid_test_event_code( $cfg->meta_test_event_code() ) ) {
 			$reasons[] = self::reason( 'test_code_invalid', 'orange' );
 		}
-		return array_merge( $reasons, self::probe_reasons( $signals ) );
+		$reasons = array_merge( $reasons, self::probe_reasons( $signals ) );
+		// Raisons ajoutées par un module (lot 59 : échecs du doublon serveur, toujours orange).
+		$extra = apply_filters( 'famma_capi_health_reasons', array(), $signals, $now );
+		return is_array( $extra ) ? array_merge( $reasons, array_values( $extra ) ) : $reasons;
 	}
 
 	/**
@@ -212,6 +225,8 @@ final class Capi_Health_Rules {
 			/* translators: %s: hours since the last heartbeat. */
 			'heartbeat'         => sprintf( __( 'Les tâches planifiées ne tournent plus depuis %s h : files et relances arrêtées.', 'famma-core' ), $detail ),
 			'pending_actions'   => __( 'Une tâche CAPI attend depuis plus de 2 heures (Action Scheduler).', 'famma-core' ),
+			/* translators: %s: order number. */
+			'purchase_unqueued' => sprintf( __( 'Le Purchase retardé de la commande n° %s n’a pas pu être planifié (Action Scheduler) : il est parti tout de suite, sans le délai de vérification après la livraison. Vérifiez les tâches planifiées.', 'famma-core' ), $detail ),
 			/* translators: %s: number of orders. */
 			'purchase_missing'  => sprintf( __( '%s commande(s) livrée(s) depuis plus de 24 h sans Purchase accepté par Meta : « Renvoyer » dans le rapprochement.', 'famma-core' ), $detail ),
 			/* translators: %s: number of orders. */
@@ -231,6 +246,7 @@ final class Capi_Health_Rules {
 			/* translators: %s: Meta error code. */
 			'probe_unavailable' => sprintf( __( 'Sonde indisponible (code %s) : vérification impossible pour l’instant.', 'famma-core' ), $detail ),
 		);
-		return $labels[ $reason['code'] ?? '' ] ?? (string) ( $reason['code'] ?? '' );
+		$label  = $labels[ $reason['code'] ?? '' ] ?? Capi_Orderplaced_Watch::label( $reason ) ?? apply_filters( 'famma_capi_health_label', null, $reason );
+		return is_string( $label ) ? $label : (string) ( $reason['code'] ?? '' );
 	}
 }

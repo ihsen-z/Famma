@@ -17,7 +17,7 @@
  *                         ▼
  *   busy (bouton désactivé, « Envoi en cours… », indicateur) ──▶ prepare
  *        prepare KO / réseau ──▶ idle + message (aucun renvoi automatique)
- *        prepare OK : AddToCart / InitiateCheckout (une fois) puis
+ *        prepare OK : AddToCart (InitiateCheckout part déjà dès le téléphone saisi, lot 6) puis
  *          total serveur = total affiché ──▶ checkout
  *          total différent ──▶ review (modale ; « Valider ma commande – XX DT »
  *                              ──▶ checkout ; fermer ──▶ idle, nouveau devis)
@@ -146,6 +146,11 @@
 		var p = fammaExpress.price || {};
 		var decimals = parseInt( p.decimals, 10 ) || 0;
 		var parts = amount.toFixed( decimals ).split( '.' );
+
+		// Brique « Prix sans décimales inutiles » : « 39 DT », comme wc_price().
+		if ( p.trim && parts[ 1 ] && /^0+$/.test( parts[ 1 ] ) ) {
+			parts.length = 1;
+		}
 
 		parts[ 0 ] = parts[ 0 ].replace( /\B(?=(\d{3})+(?!\d))/g, p.thousand || '' );
 
@@ -467,6 +472,107 @@
 	}
 
 	/*
+	 * InitiateCheckout dès qu'un numéro tunisien valide est saisi (lot 6, Q16).
+	 *
+	 * Donnée imprimée par le serveur (`earlyCheckout`, vide si l'interrupteur
+	 * « Mesure » est coupé : l'événement part alors au clic « Confirmer », voir
+	 * `acknowledgedEvents()`). Une seule fois par affichage de page : le drapeau
+	 * vit en mémoire, pas en sessionStorage. Sans Pixel chargé (visiteur
+	 * interne, bloqueur), rien n'est émis et le drapeau reste levé pour un
+	 * éventuel chargement tardif. Pas de déduplication serveur : la CAPI
+	 * n'envoie pas d'InitiateCheckout, l'identifiant est donc propre au navigateur.
+	 */
+	var earlyCheckout = fammaExpress.earlyCheckout && fammaExpress.earlyCheckout.params ? fammaExpress.earlyCheckout : null;
+	var earlyCheckoutSent = false;
+
+	function earlyCheckoutId() {
+		if ( 'function' === typeof window.fammaEventId ) {
+			return String( window.fammaEventId() );
+		}
+		if ( window.crypto && 'function' === typeof window.crypto.randomUUID ) {
+			return 'famma_ic_' + window.crypto.randomUUID();
+		}
+		return 'famma_ic_' + String( Date.now() ) + '_' + String( Math.floor( Math.random() * 1e9 ) );
+	}
+
+	/** Valeur et quantité de l'événement à la quantité choisie à cet instant. */
+	function earlyCheckoutParams() {
+		var quantity = currentQuantity();
+		var params = JSON.parse( JSON.stringify( earlyCheckout.params ) );
+		var scale = Math.pow( 10, ( fammaExpress.price && fammaExpress.price.decimals ) || 3 );
+		// Même source que le total affiché (`renderQuantity()`) et que `sameTotal()` : le prix unitaire en cours du formulaire ; l'imprimé ne sert que de repli.
+		var shown = totalNode ? parseFloat( totalNode.getAttribute( 'data-unit-price' ) || '' ) : NaN;
+		var unit = isNaN( shown ) ? earlyCheckout.unit : shown;
+		if ( 'number' === typeof unit && 'value' in params ) {
+			params.value = Math.round( quantity * unit * scale ) / scale;
+		}
+		if ( params.contents && params.contents[ 0 ] ) {
+			params.contents[ 0 ].quantity = quantity;
+		}
+		return params;
+	}
+
+	/**
+	 * Empreinte du téléphone pour la correspondance avancée (lot 59, Q22).
+	 *
+	 * SHA-256 de « 216 » + les 8 chiffres normalisés : le format que la CAPI
+	 * hache déjà (`Capi_User_Data::phone()`). Calculée dans le navigateur
+	 * (`fammaSha256`, posé avec le Pixel) ; seule l'empreinte est gardée, en
+	 * mémoire et dans l'onglet (sessionStorage) : le relais du doublon serveur
+	 * la joint aux événements qui suivent, et `fammaXid()` la passe à
+	 * `fbq('init')` aux chargements suivants. Jamais le numéro en clair.
+	 */
+	function rememberPhoneHash() {
+		if ( ! window.fbq || 'function' !== typeof window.fammaSha256 || ! phoneInput ) {
+			return;
+		}
+		var national = normalizePhone( String( phoneInput.value || '' ) );
+		var hash = national ? window.fammaSha256( '216' + national ) : '';
+		if ( ! hash || hash === window.fammaPh ) {
+			return;
+		}
+		window.fammaPh = hash;
+		try {
+			window.sessionStorage.setItem( 'famma_ph', hash );
+		} catch ( error ) {
+			// Sans stockage, l'empreinte vaut pour cette page seulement.
+		}
+	}
+
+	if ( phoneInput ) {
+		[ 'input', 'change', 'blur' ].forEach( function ( type ) {
+			phoneInput.addEventListener( type, rememberPhoneHash );
+		} );
+		form.addEventListener( 'submit', rememberPhoneHash );
+	}
+
+	/** Envoie InitiateCheckout si le téléphone est valide et que rien n'est encore parti. */
+	function maybeEarlyCheckout() {
+		if ( ! earlyCheckout || earlyCheckoutSent || ! phoneInput || ! window.fbq ) {
+			return;
+		}
+		if ( '' === normalizePhone( String( phoneInput.value || '' ) ) ) {
+			return;
+		}
+		rememberPhoneHash();
+		if ( pixel( 'InitiateCheckout', earlyCheckoutParams(), earlyCheckoutId(), earlyCheckout.pid ? [ [ earlyCheckout.pid, currentQuantity() ] ] : null ) ) {
+			earlyCheckoutSent = true;
+		}
+	}
+
+	if ( earlyCheckout && phoneInput ) {
+		// `input` couvre frappe et collage ; `change`/`blur`, le remplissage automatique ; `paste` en différé, la valeur n'étant pas encore posée.
+		[ 'input', 'change', 'blur' ].forEach( function ( type ) {
+			phoneInput.addEventListener( type, maybeEarlyCheckout );
+		} );
+		phoneInput.addEventListener( 'paste', function () {
+			window.setTimeout( maybeEarlyCheckout, 0 );
+		} );
+		// Filet : remplissage automatique sans événement, détecté à l'envoi (même moment qu'avant, toujours une seule fois).
+		form.addEventListener( 'submit', maybeEarlyCheckout );
+	}
+
+	/*
 	 * Touche « Suivant » du clavier (`enterkeyhint="next"`) : passe au champ
 	 * à taper suivant au lieu d'envoyer le formulaire. La liste des
 	 * gouvernorats est sautée : la mettre au point ne l'ouvre pas sur mobile et
@@ -755,17 +861,25 @@
 	/**
 	 * Émet un événement Meta, si le Pixel est présent.
 	 *
+	 * Avec `items` (ID WooCommerce, quantité), l'événement est aussi relayé au
+	 * doublon serveur, même eventID et même valeur (lot 59, `fammaRelay`,
+	 * absent si coupé ; le serveur borne la valeur).
+	 *
 	 * @param {string} name   Nom de l'événement standard.
 	 * @param {Object} params Paramètres de l'événement.
 	 * @param {string} id     Identifiant de déduplication (celui du serveur).
+	 * @param {Array}  items  Articles `[ID, quantité]` pour le relais (facultatif).
 	 * @return {boolean}
 	 */
-	function pixel( name, params, id ) {
+	function pixel( name, params, id, items ) {
 		if ( ! window.fbq || ! id || ! params ) {
 			return false;
 		}
 		try {
 			window.fbq( 'track', name, params, { eventID: id } );
+			if ( items && items.length && 'function' === typeof window.fammaRelay ) {
+				window.fammaRelay( name, id, items, params.value );
+			}
 			return true;
 		} catch ( error ) {
 			// A third-party tracking failure must never block a valid checkout.
@@ -1013,207 +1127,21 @@
 	} );
 
 	/*
-	 * La ville tapée propose le gouvernorat (0.3.9). Les noms viennent de la
-	 * liste officielle des délégations (`fammaExpressPlaces`, voir
-	 * `Governorate_Places`) et des intitulés de la liste elle-même. Le script
-	 * ne fait que proposer : il ne remplit que si le gouvernorat n'a pas été
-	 * choisi à la main, l'annonce, et le client peut toujours le changer.
+	 * La ville tapée propose le gouvernorat (0.3.9). Le code est partagé avec
+	 * la page commande depuis 0.3.48 : `governorate-places.js`. Rien n'est
+	 * rempli pendant un envoi ni tant qu'un résultat est attendu.
 	 */
 	var stateList = form.querySelector( 'select[name="billing_state"]:not([data-famma-combo])' );
 	var addressInput = form.querySelector( 'input[name="billing_address_1"]' );
 
-	if ( stateList && addressInput ) {
-		initPlaces( stateList, addressInput );
-	}
-
-	/**
-	 * Forme de comparaison d'un texte : minuscules, sans accents, voyelles
-	 * arabes ni tatwil, alif/ta marbouta/alif maqsoura unifiés, « l' » et
-	 * « d' » ôtés, ponctuation en espaces, articles le/la/el en « el ».
-	 *
-	 * @param {string} text Texte tapé ou nom de lieu.
-	 * @return {string} Mots séparés par une espace.
-	 */
-	function foldPlace( text ) {
-		var value = String( text || '' ).toLowerCase();
-		if ( value.normalize ) {
-			value = value.normalize( 'NFD' );
-		}
-		value = value
-			.replace( /[̀-ًͯ-ٰٟـ]/g, '' )
-			.replace( /[آأإٱ]/g, 'ا' )
-			.replace( /ة/g, 'ه' )
-			.replace( /[ىئ]/g, 'ي' )
-			.replace( /ؤ/g, 'و' )
-			.replace( /ڨ/g, 'ق' )
-			.replace( /ڤ/g, 'ف' )
-			.replace( /(^|[^a-z])[ld]['’ʼ`´]/g, '$1 ' )
-			.replace( /['’ʼ`´]/g, '' )
-			.replace( /[^a-z0-9ء-ي]+/g, ' ' );
-		return value.split( ' ' ).filter( Boolean ).map( function ( word ) {
-			return 'le' === word || 'la' === word ? 'el' : word;
-		} ).join( ' ' );
-	}
-
-	/**
-	 * Index des noms de lieux : forme de comparaison → code du gouvernorat.
-	 *
-	 * Un nom porté par deux gouvernorats ne désigne aucun des deux : il est
-	 * écarté. « La Marsa » se tape aussi « Marsa » : l'article est facultatif
-	 * quand le reste compte au moins cinq lettres (« El Ksar » ne devient pas
-	 * « Ksar », trop courant).
-	 *
-	 * @param {Object} places Noms par code de gouvernorat.
-	 * @param {Element} select Liste des gouvernorats.
-	 * @return {{keys: Object, longest: number}}
-	 */
-	function placeIndex( places, select ) {
-		var keys = Object.create( null );
-		var longest = 1;
-
-		function add( key, code ) {
-			if ( ! key ) {
-				return;
-			}
-			if ( key in keys && keys[ key ] !== code ) {
-				keys[ key ] = '';
-				return;
-			}
-			keys[ key ] = code;
-			longest = Math.max( longest, key.split( ' ' ).length );
-		}
-
-		function addName( name, code ) {
-			var key = foldPlace( name );
-			add( key, code );
-			if ( 0 === key.indexOf( 'el ' ) && key.length >= 8 ) {
-				add( key.slice( 3 ), code );
-			}
-		}
-
-		Array.prototype.forEach.call( select.options, function ( option ) {
-			var names = places && Array.isArray( places[ option.value ] ) ? places[ option.value ] : [];
-			if ( ! option.value ) {
-				return;
-			}
-			addName( option.text, option.value );
-			addName( option.getAttribute( 'data-alt' ), option.value );
-			names.forEach( function ( name ) {
-				addName( name, option.value );
-			} );
+	if ( stateList && addressInput && window.fammaGovernoratePlaces ) {
+		window.fammaGovernoratePlaces.attach( stateList, addressInput, {
+			canFill: function () {
+				return ! busy && ! unresolved();
+			},
+			found: fammaExpress.stateFound,
+			flashClass: 'famma-express__flash',
 		} );
-
-		return { keys: keys, longest: longest };
-	}
-
-	/**
-	 * Gouvernorat reconnu dans le texte, ou chaîne vide.
-	 *
-	 * Le nom le plus long l'emporte (« Hammam Sousse » avant « Sousse ») ; à
-	 * longueur égale, deux gouvernorats différents (« rue de Tunis, Sfax »)
-	 * ne donnent rien plutôt qu'un choix au hasard.
-	 *
-	 * @param {string} text Texte tapé.
-	 * @param {{keys: Object, longest: number}} index Index de `placeIndex`.
-	 * @return {string} Code du gouvernorat.
-	 */
-	function placeFor( text, index ) {
-		var words = foldPlace( text ).split( ' ' ).filter( Boolean );
-		var size;
-		var start;
-		var code;
-		var hit;
-
-		for ( size = Math.min( index.longest, words.length ); size > 0; size-- ) {
-			code = '';
-			for ( start = 0; start + size <= words.length; start++ ) {
-				hit = index.keys[ words.slice( start, start + size ).join( ' ' ) ];
-				if ( ! hit ) {
-					continue;
-				}
-				if ( code && code !== hit ) {
-					return '';
-				}
-				code = hit;
-			}
-			if ( code ) {
-				return code;
-			}
-		}
-		return '';
-	}
-
-	/** Événement `change` qui remonte, y compris dans un vieux navigateur intégré. */
-	function fireChange( field ) {
-		var event;
-		try {
-			event = new Event( 'change', { bubbles: true } );
-		} catch ( error ) {
-			event = document.createEvent( 'HTMLEvents' );
-			event.initEvent( 'change', true, false );
-		}
-		field.dispatchEvent( event );
-	}
-
-	function initPlaces( select, input ) {
-		var index = placeIndex( window.fammaExpressPlaces || {}, select );
-		var hint = document.getElementById( select.getAttribute( 'aria-describedby' ) || '' );
-		var hintText = hint ? hint.textContent : '';
-		// Déjà rempli au chargement (retour arrière, remplissage du navigateur) : c'est un choix du client.
-		var byHand = '' !== select.value;
-		var filling = false;
-		var timer = 0;
-		var flashTimer = 0;
-
-		function suggest() {
-			var code;
-			window.clearTimeout( timer );
-			if ( byHand || select.disabled || busy || unresolved() ) {
-				return;
-			}
-			code = placeFor( input.value, index );
-			if ( ! code || code === select.value ) {
-				return;
-			}
-			select.value = code;
-			if ( select.value !== code ) {
-				return;
-			}
-			filling = true;
-			try {
-				fireChange( select );
-			} finally {
-				filling = false;
-			}
-			if ( hint && fammaExpress.stateFound ) {
-				hint.textContent = fammaExpress.stateFound.replace( '%s', select.options[ select.selectedIndex ].text );
-			}
-			if ( select.classList ) {
-				window.clearTimeout( flashTimer );
-				select.classList.add( 'famma-express__flash' );
-				flashTimer = window.setTimeout( function () {
-					select.classList.remove( 'famma-express__flash' );
-				}, 1600 );
-			}
-		}
-
-		select.addEventListener( 'change', function () {
-			if ( filling ) {
-				return;
-			}
-			// Remis sur « Gouvernorat » : la proposition reprend.
-			byHand = '' !== select.value;
-			if ( hint ) {
-				hint.textContent = hintText;
-			}
-		} );
-
-		input.addEventListener( 'input', function () {
-			window.clearTimeout( timer );
-			timer = window.setTimeout( suggest, 600 );
-		} );
-		// Fin de saisie, collage, remplissage du navigateur : sans attendre.
-		input.addEventListener( 'change', suggest );
 	}
 
 	/** InitiateCheckout déjà envoyé par ce navigateur pour ce produit (persisté, survit au rechargement). */
@@ -1270,10 +1198,14 @@
 		[ [ 'AddToCart', tracking.add_to_cart ], [ 'InitiateCheckout', tracking.initiate_checkout ] ].forEach( function ( entry ) {
 			var data = entry[ 1 ];
 			var isCheckout = 'InitiateCheckout' === entry[ 0 ];
+			if ( isCheckout && earlyCheckout ) {
+				// Déjà parti (ou à partir) dès le téléphone saisi : jamais au clic « Confirmer ».
+				return;
+			}
 			if ( ! data || false === data.emit || ! data.event_id || emitted[ data.event_id ] || ! window.fbq || ( isCheckout && checkoutEmitted() ) || ( ! isCheckout && cartEmitted() ) ) {
 				return;
 			}
-			if ( ! pixel( entry[ 0 ], data.params, data.event_id ) ) {
+			if ( ! pixel( entry[ 0 ], data.params, data.event_id, data.items ) ) {
 				return;
 			}
 			if ( isCheckout ) {
@@ -1421,7 +1353,11 @@
 		if ( params.contents && params.contents[ 0 ] ) {
 			params.contents[ 0 ].quantity = delta;
 		}
-		return { add_to_cart: { emit: delta > 0, event_id: add.event_id, params: params }, initiate_checkout: t.initiate_checkout };
+		// Articles du relais (lot 59) : même quantité que le Pixel, sinon l'AddToCart express n'a pas de doublon serveur.
+		var items = ( add.items || [] ).map( function ( item, index ) {
+			return 0 === index ? [ item[ 0 ], delta ] : item;
+		} );
+		return { add_to_cart: { emit: delta > 0, event_id: add.event_id, params: params, items: items }, initiate_checkout: t.initiate_checkout };
 	}
 
 	/**
@@ -1544,7 +1480,31 @@
 			// Sans effet sur la commande.
 		}
 		orderPlaced( result );
+		if ( offerTakesOver( result ) ) {
+			return;
+		}
 		window.location.href = result.redirect;
+	}
+
+	/**
+	 * Offre après achat (extension Upsell One Click) : quand la réponse de la
+	 * commande porte une offre, l'extension l'affiche aussitôt et ouvre
+	 * elle-même la page de confirmation. Sans l'extension, ou au moindre
+	 * souci, la redirection habituelle a lieu.
+	 *
+	 * @param {Object} result Réponse de succès du checkout.
+	 * @return {boolean} Vrai si l'extension a pris la main.
+	 */
+	function offerTakesOver( result ) {
+		var offer = window.upsellOneClick;
+		if ( ! offer || 'function' !== typeof offer.takeOver ) {
+			return false;
+		}
+		try {
+			return true === offer.takeOver( result );
+		} catch ( error ) {
+			return false;
+		}
 	}
 
 	/**

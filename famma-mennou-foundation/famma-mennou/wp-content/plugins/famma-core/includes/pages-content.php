@@ -59,11 +59,42 @@ final class Pages_Content {
 	public const OPTION_RETURNS = 'famma_page_returns';
 
 	/**
+	 * Option abritant les textes de la boutique (schéma : `Shop_Content`).
+	 */
+	public const OPTION_SHOP = 'famma_page_shop';
+
+	/**
+	 * Option abritant les textes du suivi de commande (schéma : `Order_Track`).
+	 */
+	public const OPTION_ACCOUNT = 'famma_page_account';
+
+	/**
+	 * Option abritant les textes du panier (schéma : `Cart_Content`).
+	 */
+	public const OPTION_CART = 'famma_page_cart';
+
+	/**
+	 * Option abritant les textes de l'onglet « Partout » (schéma : `Notice_Texts`).
+	 */
+	public const OPTION_SITE = 'famma_page_site';
+
+	/**
 	 * Pages gérées par cet écran, dans leur ordre d'affichage.
 	 *
 	 * @var array<int, string>
 	 */
-	private const PAGES = array( 'home', 'about', 'contact', 'delivery', 'returns', 'product' );
+	private const PAGES = array( 'home', 'shop', 'account', 'about', 'contact', 'delivery', 'returns', 'product', 'cart', 'site' );
+
+	/**
+	 * Pages dont les textes se modifient dans FAMMA → Nouveau look.
+	 *
+	 * Leurs options restent enregistrées ici (même nom, même assainissement),
+	 * mais dans le groupe de l'autre écran : celui-ci ne les envoie plus, et ne
+	 * peut donc plus les vider en enregistrant.
+	 *
+	 * @var array<int, string>
+	 */
+	public const MOVED = array( 'home', 'shop', 'account', 'product', 'cart', 'site' );
 
 	/**
 	 * Groupe de réglages, au sens de la Settings API.
@@ -362,12 +393,26 @@ final class Pages_Content {
 	public static function schema( string $page ): array {
 		return match ( $page ) {
 			'about'    => self::about_schema(),
-			'product'  => Product_Content::schema(),
+			'product'  => array_merge( Product_Content::schema(), Review_Texts::schema() ),
 			'home'     => Home_Content::schema(),
 			'delivery' => Delivery_Content::schema(),
 			'returns'  => Returns_Content::schema(),
+			'shop'     => Shop_Content::schema(),
+			'cart'     => Cart_Content::schema(),
+			'site'     => Notice_Texts::schema(),
+			'account'  => array_merge( Account_Profile::schema(), Account_Auth::schema(), Account_Panels::schema(), Account_Favs::schema(), Account_Phone_Texts::schema(), Account_Addresses_Texts::schema(), Account_Privacy_Texts::schema(), Account_Prefs_Texts::schema(), Account_Welcome::schema(), Account_Finish::schema(), Order_Track::schema() ),
 			default    => self::contact_schema(),
 		};
+	}
+
+	/**
+	 * Nom de l'option abritant une page.
+	 *
+	 * @param string $page `about`, `contact` ou `product`.
+	 * @return string
+	 */
+	public static function option_for( string $page ): string {
+		return self::option_name( $page );
 	}
 
 	/**
@@ -383,6 +428,10 @@ final class Pages_Content {
 			'home'     => self::OPTION_HOME,
 			'delivery' => self::OPTION_DELIVERY,
 			'returns'  => self::OPTION_RETURNS,
+			'shop'     => self::OPTION_SHOP,
+			'account'  => self::OPTION_ACCOUNT,
+			'cart'     => self::OPTION_CART,
+			'site'     => self::OPTION_SITE,
 			default    => self::OPTION_CONTACT,
 		};
 	}
@@ -400,6 +449,10 @@ final class Pages_Content {
 			'home'     => __( 'Page d’accueil — newsletter et « Ils nous font confiance »', 'famma-core' ),
 			'delivery' => __( 'Page Livraison', 'famma-core' ),
 			'returns'  => __( 'Page Retours', 'famma-core' ),
+			'shop'     => __( 'Boutique — bloc « Comment commander » (nouveau look)', 'famma-core' ),
+			'account'  => __( 'Mon compte — en-tête, onglets et suivi de commande (nouveau look)', 'famma-core' ),
+			'cart'     => __( 'Panier (nouveau look)', 'famma-core' ),
+			'site'     => __( 'Messages du site (nouveau look)', 'famma-core' ),
 			default    => __( 'Page Contact', 'famma-core' ),
 		};
 	}
@@ -544,9 +597,10 @@ final class Pages_Content {
 	public function register_settings(): void {
 		foreach ( self::PAGES as $page ) {
 			$option = self::option_name( $page );
+			$moved  = in_array( $page, self::MOVED, true );
 
 			register_setting(
-				self::GROUP,
+				$moved ? New_Look::GROUP : self::GROUP,
 				$option,
 				array(
 					'type'              => 'array',
@@ -556,6 +610,10 @@ final class Pages_Content {
 					'default'           => array(),
 				)
 			);
+
+			if ( $moved ) {
+				continue;
+			}
 
 			add_settings_section(
 				'famma_section_' . $page,
@@ -803,8 +861,14 @@ final class Pages_Content {
 		?>
 		<div class="wrap">
 			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
+			<div class="notice notice-info inline">
+				<p>
+					<?php esc_html_e( 'Le nouveau look et les textes de l’accueil, de la boutique, de la fiche produit et de « Mon compte » se règlent maintenant dans FAMMA → Nouveau look.', 'famma-core' ); ?>
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=' . New_Look_Admin::SLUG ) ); ?>"><?php esc_html_e( 'Ouvrir FAMMA → Nouveau look', 'famma-core' ); ?></a>
+				</p>
+			</div>
 			<p>
-				<?php esc_html_e( 'Textes de l’accueil, contenu des pages À propos et Contact, et textes de la fiche produit. Rien n’est codé en dur : ce que vous écrivez ici est ce que le client lit.', 'famma-core' ); ?>
+				<?php esc_html_e( 'Contenu des pages À propos, Contact, Livraison et Retours, coordonnées, bandeau du haut et style du héros de l’accueil. Rien n’est codé en dur : ce que vous écrivez ici est ce que le client lit.', 'famma-core' ); ?>
 			</p>
 			<form action="options.php" method="post">
 				<?php

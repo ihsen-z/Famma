@@ -19,6 +19,7 @@ if ( 'cli' !== PHP_SAPI ) {
 }
 
 define( 'ABSPATH', dirname( __DIR__, 2 ) . '/' );
+require __DIR__ . '/double-clock.php';
 
 final class WP_Error {
 	public function __construct( private string $code = '', private string $message = '' ) {}
@@ -174,7 +175,9 @@ function wp_remote_post( string $url, array $args = array() ) {
 		'url'  => $url,
 		'args' => $args,
 	);
-	$response                  = $GLOBALS['wp_test_http_response'] ?? new WP_Error( 'http_request_failed', 'No fixture' );
+	// Optional responder (lot 59, N3): the answer depends on the request body.
+	$responder = $GLOBALS['wp_test_http_responder'] ?? null;
+	$response  = is_callable( $responder ) ? $responder( $url, $args ) : ( $GLOBALS['wp_test_http_response'] ?? new WP_Error( 'http_request_failed', 'No fixture' ) );
 	// WP_Http::request() fires this action with the request arguments, body included.
 	do_action( 'http_api_debug', $response, 'response', 'WpOrg\Requests\Requests', $args, $url );
 	return $response;
@@ -350,11 +353,17 @@ final class WC_Order {
 	public function get_id(): int {
 		return $this->id;
 	}
+	public function get_order_number(): string {
+		return (string) $this->id;
+	}
 	public function get_meta( string $key ) {
 		return $this->meta[ $key ] ?? '';
 	}
 	public function update_meta_data( string $key, $value ): void {
 		$this->meta[ $key ] = $value;
+	}
+	public function delete_meta_data( string $key ): void {
+		unset( $this->meta[ $key ] );
 	}
 	public function read_meta_data( bool $force_read = false ): void {}
 	public function save(): void {}
@@ -426,7 +435,7 @@ final class WC_Order {
 		return '49.000';
 	}
 	public function get_date_created(): DateTimeImmutable {
-		return $this->created_at ?? new DateTimeImmutable( '2026-10-19 10:00:00' );
+		return $this->created_at ?? new DateTimeImmutable( '@' . ( time() - 7200 ) ); // Relative to the clock: two hours old, never expired by the 6-day guard.
 	}
 	public function add_order_note( string $note ): void {
 		$this->notes[] = $note;

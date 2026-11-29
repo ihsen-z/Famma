@@ -279,6 +279,7 @@ final class Express_Preparation {
 
 	/**
 	 * Bloc `tracking` du devis : AddToCart et InitiateCheckout acquittés.
+	 * `items` (ID WooCommerce, quantité) sert au relais du doublon serveur (lot 59).
 	 *
 	 * Les identifiants restent ceux du serveur (`famma_add_<prep>`,
 	 * `famma_checkout_<prep>`), dans une réponse AJAX jamais mise en cache.
@@ -313,13 +314,51 @@ final class Express_Preparation {
 				'emit'     => $delta > 0,
 				'event_id' => 'famma_add_' . $id,
 				'params'   => Tracking_Events::profile_params( $params, 'AddToCart' ),
+				'items'    => array( array( $product->get_id(), (int) round( $delta ) ) ),
 				'previous' => $previous,
 				'unit'     => $unit,
 			),
 			'initiate_checkout' => array(
 				'event_id' => 'famma_checkout_' . $id,
 				'params'   => Tracking_Events::profile_params( self::cart_tracking(), 'InitiateCheckout' ),
+				'items'    => self::cart_items(),
 			),
+		);
+	}
+
+	/**
+	 * Données d'InitiateCheckout envoyé dès le téléphone saisi (lot 6, Q16).
+	 *
+	 * Imprimées avec la page (donc sans rien de propre au visiteur, compatibles
+	 * avec le cache de pages) : le navigateur ajuste la valeur et la quantité à
+	 * la quantité choisie au moment de l'envoi. Vide si l'interrupteur de
+	 * « Mesure » est coupé : l'événement part alors au clic « Confirmer ».
+	 *
+	 * @param \WC_Product $product Produit de la fiche.
+	 * @return array<string, mixed>
+	 */
+	public static function early_checkout_data( \WC_Product $product ): array {
+		if ( ! Config::instance()->meta_initiate_checkout_early() || ! Tracking::browser_tracking_allowed() ) {
+			return array();
+		}
+		$content_id = Meta_Ids::content_id( $product );
+		$unit       = (float) wc_get_price_to_display( $product );
+		$params     = array(
+			'content_ids'  => array( $content_id ),
+			'content_type' => 'product',
+			'currency'     => get_woocommerce_currency(),
+			'value'        => round( $unit, wc_get_price_decimals() ),
+			'contents'     => array(
+				array(
+					'id'       => $content_id,
+					'quantity' => 1,
+				),
+			),
+		);
+		return array(
+			'pid'    => $product->get_id(),
+			'unit'   => $unit,
+			'params' => Tracking_Events::profile_params( $params, 'InitiateCheckout' ),
 		);
 	}
 
@@ -350,6 +389,21 @@ final class Express_Preparation {
 			'currency'     => get_woocommerce_currency(),
 			'value'        => (float) WC()->cart->get_total( 'edit' ),
 		);
+	}
+
+	/**
+	 * Articles du panier isolé pour le doublon serveur (lot 59) : `[ID WooCommerce, quantité]`.
+	 *
+	 * @return array<int, int[]>
+	 */
+	private static function cart_items(): array {
+		$items = array();
+		foreach ( WC()->cart->get_cart() as $item ) {
+			if ( ( $item['data'] ?? null ) instanceof \WC_Product ) {
+				$items[] = array( $item['data']->get_id(), (int) $item['quantity'] );
+			}
+		}
+		return $items;
 	}
 
 	/**
