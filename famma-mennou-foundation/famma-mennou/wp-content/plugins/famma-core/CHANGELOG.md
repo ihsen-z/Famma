@@ -1,5 +1,26 @@
 # Changelog — FAMMA Core
 
+## 0.3.58 — 2026-11-30 (vitesse mobile, vidéo de la fiche)
+
+Plugin seul, thème inchangé (0.2.33), aucune case. Base : famma-core 0.3.57
+(en production). Suite de l'audit performance du 29/11, volet fiche produit,
+lancé par le propriétaire le 30/11.
+
+- **Vidéo de la fiche chargée à l'approche** (`includes/product-video.php`,
+  nouveau `assets/js/product-video.js`) : le lecteur d'une vidéo téléversée
+  passe de `preload="metadata"` à `preload="none"`, la valeur d'origine
+  gardée dans `data-famma-preload`. Un petit script différé la rend au
+  lecteur quand la section arrive à moins de 1 000 px de l'écran. Mesuré le
+  30/11 : PageSpeed voyait la vidéo des chaussettes gel téléchargée EN
+  ENTIER à l'ouverture (5,2 Mo sur 6,3 Mo de la page, photos 2 à 6 de la
+  galerie servies seulement après). Sur Chrome mobile ralenti, la fiche finit
+  de charger en ~3,9 s au lieu de ~14,5 s, et ne télécharge plus rien de la
+  vidéo tant que le client ne descend pas. En descendant jusqu'à la vidéo,
+  le lecteur affiche la même première image qu'avant (capture identique au
+  pixel). Sans JavaScript, le lecteur reste utilisable : un appui sur
+  lecture charge la vidéo. Le script n'est chargé que sur les fiches qui ont
+  une vidéo téléversée ; les vidéos de plateforme (oEmbed) ne changent pas.
+
 ## Thème famma-child 0.2.33 — 2026-11-30 (vitesse mobile, étapes C et D)
 
 Thème seul, plugin inchangé (0.3.57), aucune case. Base : famma-child

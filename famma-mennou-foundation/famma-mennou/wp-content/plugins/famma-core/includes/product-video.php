@@ -234,8 +234,17 @@ final class Product_Video {
 		$extension = strtolower( (string) pathinfo( $path, PATHINFO_EXTENSION ) );
 
 		if ( in_array( $extension, self::FILE_EXTENSIONS, true ) ) {
+			$this->enqueue_loader();
+
+			/*
+			 * `preload="none"` : la section est loin sous le premier écran, et
+			 * Chrome téléchargeait le fichier ENTIER malgré `metadata` (5,2 Mo
+			 * mesurés le 30/11 par PageSpeed, galerie retardée d'autant).
+			 * `assets/js/product-video.js` rend `metadata` à l'approche : même
+			 * première image affichée, mais seulement si le client descend.
+			 */
 			return sprintf(
-				'<video class="famma-product-video__player" controls preload="metadata" playsinline src="%s"></video>',
+				'<video class="famma-product-video__player" controls preload="none" data-famma-preload="metadata" playsinline src="%s"></video>',
 				esc_url( $url )
 			);
 		}
@@ -257,5 +266,26 @@ final class Product_Video {
 		}
 
 		return (string) $embed;
+	}
+
+	/**
+	 * Loads the script that restores the player's preload near the viewport.
+	 *
+	 * Appelé pendant l'affichage de la fiche : le script part dans le pied de
+	 * page, et seulement sur les fiches qui ont une vidéo téléversée.
+	 *
+	 * @return void
+	 */
+	private function enqueue_loader(): void {
+		wp_enqueue_script(
+			'famma-product-video',
+			plugins_url( 'assets/js/product-video.js', FAMMA_CORE_FILE ),
+			array(),
+			FAMMA_CORE_VERSION,
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
+		);
 	}
 }
