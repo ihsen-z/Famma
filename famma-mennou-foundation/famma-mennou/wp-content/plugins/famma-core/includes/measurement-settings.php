@@ -70,16 +70,18 @@ final class Measurement_Settings {
 				)
 			);
 		}
-		// Activé par défaut (lot 6) : seule exception à la règle « coupé par défaut ».
-		register_setting(
-			$group,
-			'famma_meta_ic_early',
-			array(
-				'type'              => 'boolean',
-				'sanitize_callback' => 'rest_sanitize_boolean',
-				'default'           => true,
-			)
-		);
+		// Activés par défaut : InitiateCheckout précoce (lot 6) et ventes GA4 (0.3.59, choix du propriétaire).
+		foreach ( array( 'famma_meta_ic_early', 'famma_ga4_ecommerce' ) as $option ) {
+			register_setting(
+				$group,
+				$option,
+				array(
+					'type'              => 'boolean',
+					'sanitize_callback' => 'rest_sanitize_boolean',
+					'default'           => true,
+				)
+			);
+		}
 
 		add_settings_section( self::SECTION, __( 'Réglages avancés Meta', 'famma-core' ), array( $this, 'section_intro' ), Tracking_Settings::SLUG );
 		add_settings_field( 'famma_meta_graph_version', __( 'Version de l’API Meta', 'famma-core' ), array( $this, 'render_graph_version' ), Tracking_Settings::SLUG, self::SECTION );
@@ -88,6 +90,7 @@ final class Measurement_Settings {
 		add_settings_field( 'famma_track_internal', __( 'Suivre mes visites (mode test)', 'famma-core' ), array( $this, 'render_track_internal' ), Tracking_Settings::SLUG, self::SECTION );
 		add_settings_field( 'famma_meta_orderplaced_browser', __( 'OrderPlaced côté navigateur', 'famma-core' ), array( $this, 'render_orderplaced_browser' ), Tracking_Settings::SLUG, self::SECTION );
 		add_settings_field( 'famma_meta_ic_early', __( 'InitiateCheckout dès le téléphone saisi', 'famma-core' ), array( $this, 'render_ic_early' ), Tracking_Settings::SLUG, self::SECTION );
+		add_settings_field( 'famma_ga4_ecommerce', __( 'Ventes dans Google Analytics (GA4)', 'famma-core' ), array( $this, 'render_ga4_ecommerce' ), Tracking_Settings::SLUG, self::SECTION );
 	}
 
 	/**
@@ -280,6 +283,15 @@ final class Measurement_Settings {
 	 */
 	public function render_ic_early(): void {
 		$this->checkbox( 'famma_meta_ic_early', Config::instance()->meta_initiate_checkout_early(), __( 'Envoyer InitiateCheckout dès qu’un numéro de téléphone tunisien valide est saisi dans le formulaire express.', 'famma-core' ), __( 'Une seule fois par affichage de page ; l’événement ne part plus au clic « Confirmer ». Décoché : il part au clic « Confirmer », avec la commande, comme avant. Après un changement, videz le cache de pages.', 'famma-core' ) );
+	}
+
+	/**
+	 * Case « Ventes dans Google Analytics (GA4) » (activée par défaut).
+	 *
+	 * @return void
+	 */
+	public function render_ga4_ecommerce(): void {
+		$this->checkbox( 'famma_ga4_ecommerce', Config::instance()->ga4_ecommerce(), __( 'Envoyer à GA4 la vue produit, l’ajout au panier, le début de commande et l’achat.', 'famma-core' ), __( 'L’achat est compté à la commande (page « commande reçue »), une fois par commande : les commandes refusées à la livraison restent comptées dans GA4. Rien ne part sans balise GA4 ni pour vos propres visites. Après un changement, videz le cache de pages.', 'famma-core' ) );
 	}
 
 	/**

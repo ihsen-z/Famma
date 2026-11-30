@@ -326,6 +326,9 @@ final class WC_Order_Item_Product {
 	public function get_subtotal(): float {
 		return (float) $this->product->get_price() * $this->quantity;
 	}
+	public function get_total(): float {
+		return $this->get_subtotal();
+	}
 }
 final class WC_Order {
 	public array $meta                    = array();

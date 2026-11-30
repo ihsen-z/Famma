@@ -61,6 +61,9 @@ function setup(options = {}) {
   let uuid = 0;
   window.crypto = { randomUUID: () => '00000000-0000-4000-8000-' + String(++uuid).padStart(12, '0') };
   if (options.pixel !== false) window.fbq = (...args) => { events.push(args); };
+  // Pont GA4 (famma-core 0.3.59) : présent seulement quand ga4-ecommerce.js est chargé.
+  const ga4 = [];
+  if (options.ga4) window.fammaGa4 = (...args) => { ga4.push(args); return true; };
   let counter = 0;
   if (options.fammaEventId) window.fammaEventId = () => 'evt-' + (++counter);
   const fammaExpress = {
@@ -100,12 +103,12 @@ function setup(options = {}) {
   vm.runInNewContext(source, sandbox, { filename: 'express-order.js' });
   const icEvents = () => events.filter(e => 'InitiateCheckout' === e[1]);
   const totalNode = map['.famma-express__total'];
-  return { totalNode, phone, qty, form, window, events, icEvents, timers, store, calls,
+  return { totalNode, phone, qty, form, window, events, icEvents, timers, store, calls, ga4,
     type(value, kind = 'input') { phone.value = value; phone.fire(kind); } };
 }
 
 let passed = 0;
-const total = 17;
+const total = 19;
 function check(name, fn) {
   try { fn(); passed++; console.log('PASS: ' + name); } catch (e) { console.log('FAIL: ' + name + ' — ' + e.message); process.exitCode = 1; }
 }
@@ -183,6 +186,22 @@ check('profil minimal (sans contents) : value ajustée, pas de plantage', () => 
   assert.equal(t.icEvents()[0][2].value, 158);
 });
 
+check('GA4 (0.3.59) : début de commande envoyé une fois par affichage, avec les mêmes paramètres que Meta', () => {
+  const t = setup({ ga4: true, qty: '2' });
+  t.type('20 123 4'); t.type('20 123 456'); t.type('20 123 457'); t.form.fire('submit');
+  assert.equal(t.ga4.length, 1);
+  assert.equal(t.ga4[0][0], 'InitiateCheckout');
+  assert.equal(t.ga4[0][1].value, 158);
+  assert.equal(t.icEvents().length, 1, 'Meta inchangé');
+});
+
+check('GA4 sans Pixel Meta (bloqué) : le début de commande part quand même, une fois', () => {
+  const t = setup({ ga4: true, pixel: false });
+  t.type('20 123 456'); t.type('20 123 457');
+  assert.equal(t.ga4.length, 1);
+  assert.equal(t.events.length, 0);
+});
+
 check('sans Pixel (session admin) : aucun plantage, rien d’envoyé', () => {
   const t = setup({ pixel: false }); t.type('20 123 456'); t.form.fire('submit');
   assert.equal(t.events.length, 0);
@@ -215,12 +234,14 @@ const names = t => t.events.map(e => e[1] + ':' + (e[3] && e[3].eventID));
     ['interrupteur coupé : comportement d’avant, InitiateCheckout (id serveur) au clic Confirmer avec AddToCart', false, ['AddToCart:srv-add-a', 'InitiateCheckout:srv-ic-a']],
   ]) {
     try {
-      const t = setup({ early, phone: '' });
+      const t = setup({ early, phone: '', ga4: true });
       t.type('20 123 456');
       const before = t.icEvents().length;
       t.form.fire('submit'); await flush();
       assert.ok(t.calls.includes('/prepare') && t.calls.includes('/express'), 'parcours complet joué : ' + t.calls.join(','));
       const got = t.events.map(e => e[1] + (e[3] && /^srv-/.test(e[3].eventID) ? ':' + e[3].eventID : ''));
+      // GA4 (0.3.59) : mêmes événements, même ordre, identifiants serveur au clic.
+      assert.deepEqual(t.ga4.map(a => a[0] + (a[2] ? ':' + a[2] : '')), expected, 'GA4 suit Meta');
       if (false === early) {
         assert.equal(before, 0);
         assert.deepEqual(got, expected);

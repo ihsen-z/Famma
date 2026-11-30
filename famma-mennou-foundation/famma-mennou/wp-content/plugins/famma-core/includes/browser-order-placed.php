@@ -96,11 +96,12 @@ final class Browser_Order_Placed {
 	 * Commande de la page de confirmation, si sa clé est valide.
 	 *
 	 * La clé de commande de l'URL est l'autorisation de WooCommerce sur cette
-	 * page : sans elle, rien n'est lu ni imprimé.
+	 * page : sans elle, rien n'est lu ni imprimé. Public depuis 0.3.59 : le
+	 * `purchase` GA4 (`Ga4_Ecommerce`) suit exactement les mêmes conditions.
 	 *
 	 * @return \WC_Order|null
 	 */
-	private static function received_order(): ?\WC_Order {
+	public static function received_order(): ?\WC_Order {
 		$order_id = absint( get_query_var( 'order-received' ) );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- lecture seule ; la clé de commande est l'autorisation de WooCommerce sur cette page.
 		$key   = isset( $_GET['key'] ) && is_string( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : '';
