@@ -168,7 +168,8 @@ video_test_check( 'script : nom famma-product-video', 'famma-product-video' === 
 video_test_check( 'script : fichier assets/js/product-video.js', 'https://shop.test/wp-content/plugins/famma-core/assets/js/product-video.js' === ( $script['src'] ?? '' ) );
 video_test_check( 'script : sans dépendance (pas de jQuery)', array() === ( $script['deps'] ?? null ) );
 video_test_check( 'script : version du plugin', '9.9.9' === ( $script['ver'] ?? '' ) );
-video_test_check( 'script : différé, en pied de page', $deferred === ( $script['args'] ?? null ) );
+$args = $script['args'] ?? null;
+video_test_check( 'script : différé, en pied de page', $deferred === $args );
 video_test_check( 'script : le fichier existe', is_file( ABSPATH . 'wp-content/plugins/famma-core/assets/js/product-video.js' ) );
 
 $webm = $video->player( 'https://shop.test/wp-content/uploads/clip.WEBM' );
