@@ -1,5 +1,38 @@
 # Changelog — FAMMA Core
 
+## Thème famma-child 0.2.33 — 2026-11-30 (vitesse mobile, étapes C et D)
+
+Thème seul, plugin inchangé (0.3.57), aucune case. Base : famma-child
+0.2.32 (en production depuis le 29/11). Étapes C et D de l'audit
+performance du 29/11 (rapport Docs PVbkazBwcGRkKoQRDfX8Se), lancées par le
+propriétaire le 30/11. Aucune règle CSS ni son rang ne change : seul change
+le moment où le navigateur reçoit les fichiers. Affichage final identique,
+vérifié propriété par propriété sur 7 pages (accueil FR/AR, fiche, boutique,
+catégorie, panier, compte) à 390 et 1 280 px.
+
+- **Scripts en `defer`** (étape D, nouveau `inc/perf-loading.php`) : les
+  deux scripts de TranslatePress partout ; jQuery et jQuery Migrate sur
+  l'accueil, la boutique et les catégories. La fiche produit garde jQuery
+  bloquant : `kadence-product-cls` doit fixer la hauteur de la galerie avant
+  WooCommerce (différé, la page grandissait et le compteur de photos
+  disparaissait, mesuré le 30/11). Panier, commande et compte inchangés.
+- **Feuilles de l'accueil invisibles au premier écran** (étape C) :
+  `kadence-content`, `kadence-woocommerce` et `famma-new-look-home-extras`
+  restent à leur place dans le `<head>` mais ne bloquent plus l'affichage,
+  sauf sur les écrans d'au moins 950 px de haut, où la grille de produits se
+  voit dès l'arrivée. `famma-product-card` reste bloquante (mesure de la
+  barre de défilement par Kadence en tête de page).
+- **Petites feuilles écrites dans la page** (étape C) : polices, jetons,
+  transitions, messages, sélecteur de langue et marques, via
+  `wp_maybe_inline_styles()` de WordPress, au même endroit et dans le même
+  ordre (limite portée à 48 Ko). Les feuilles à variante RTL sont exclues.
+- **`style.css` de Kadence plus demandé** (`functions.php`) : il ne contient
+  qu'un en-tête, sans règle ; le nom `kadence-parent` reste déclaré pour les
+  feuilles qui en dépendent.
+- Banc local ralenti (3 passages) : premier affichage 4,95 s → 3,22 s, LCP
+  6,64 s → 5,84 s. Le vrai gain se mesure avec PageSpeed après mise en
+  ligne. Tests : `scripts/tests-unit/test-perf-loading.php` (43 contrôles).
+
 ## Thème famma-child 0.2.32 — 2026-11-29 (vitesse mobile, étapes A et B)
 
 Thème seul, plugin inchangé (0.3.57), aucune case. Base : production
