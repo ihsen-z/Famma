@@ -43,21 +43,34 @@ function famma_child_home_hero_style(): string {
  * différée. Les suivantes ne doivent pas lui disputer la bande passante : leur
  * `src` est retenu jusqu'à `load` (voir hero.js).
  *
+ * Exception, `$visible` : une diapo suivante déjà visible à l'ouverture (les
+ * cartes 1 et 2 de la pile, en éventail derrière la première) garde son `src`
+ * et part tout de suite, en priorité basse. Retenue jusqu'à `load`, elle était
+ * peinte en dernier ; plus grande que la carte avant pendant l'entrée de la
+ * pile, elle devenait l'élément LCP et le LCP attendait la page entière
+ * (6,4 s sur mobile, audit performance du 29/11/2026, étape A). WordPress
+ * interdit `lazy` avec `fetchpriority=low` pour une image affichée d'emblée.
+ *
  * @param WC_Product $product Produit de la diapo.
  * @param int        $index   Position de la diapo.
  * @param string     $size    Taille d'image WooCommerce.
+ * @param bool       $visible Diapo suivante déjà visible à l'ouverture.
  * @return string
  */
-function famma_child_home_hero_image( WC_Product $product, int $index, string $size = 'woocommerce_single' ): string {
-	$attr = 0 === $index
-		? array(
+function famma_child_home_hero_image( WC_Product $product, int $index, string $size = 'woocommerce_single', bool $visible = false ): string {
+	$deferred = 0 !== $index && ! $visible;
+
+	if ( 0 === $index ) {
+		$attr = array(
 			'loading'       => 'eager',
 			'fetchpriority' => 'high',
-		)
-		: array(
-			'loading'       => 'lazy',
+		);
+	} else {
+		$attr = array(
+			'loading'       => $deferred ? 'lazy' : 'eager',
 			'fetchpriority' => 'low',
 		);
+	}
 
 	/*
 	 * Largeur réellement affichée : 25rem au plus (hero-variants.css), moins
@@ -69,7 +82,7 @@ function famma_child_home_hero_image( WC_Product $product, int $index, string $s
 
 	$html = $product->get_image( $size, $attr );
 
-	if ( 0 !== $index ) {
+	if ( $deferred ) {
 		$html = famma_child_defer_image( $html );
 	}
 
@@ -190,15 +203,18 @@ function famma_child_home_hero_media( string $style, array $products ): void {
 function famma_child_home_hero_stack( array $products, int $count ): void {
 	?>
 	<div class="famma-hero2__slides famma-hero2__deck"<?php echo $count > 1 ? ' data-famma-hero="stack"' : ''; ?>>
-		<?php foreach ( $products as $index => $product ) : ?>
+		<?php
+		foreach ( $products as $index => $product ) :
+			$slot = famma_child_home_hero_stack_slot( $index, $count );
+			?>
 			<a
 				class="famma-hero2__slide famma-hero2__card<?php echo 0 === $index ? ' is-active' : ''; ?>"
 				href="<?php echo esc_url( (string) $product->get_permalink() ); ?>"
-				data-pos="<?php echo esc_attr( famma_child_home_hero_stack_slot( $index, $count ) ); ?>"
+				data-pos="<?php echo esc_attr( $slot ); ?>"
 				draggable="false"
 				<?php echo famma_child_home_hero_hidden_attr( $index ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attributs fixes. ?>
 			>
-				<?php echo famma_child_home_hero_image( $product, $index ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- échappé par famma_child_kses_image(). ?>
+				<?php echo famma_child_home_hero_image( $product, $index, 'woocommerce_single', 'out' !== $slot ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- échappé par famma_child_kses_image(). ?>
 				<span class="screen-reader-text"><?php echo esc_html( $product->get_name() ); ?></span>
 			</a>
 		<?php endforeach; ?>

@@ -111,6 +111,17 @@
 		<properties>
 			<property name="functionWhitelist" type="array">
 				<element value="famma_child_always_show_add_to_cart"/>
+				<element value="famma_child_perf_defer_jquery_page"/>
+				<element value="famma_child_perf_deferred_scripts"/>
+				<element value="famma_child_perf_late_styles"/>
+				<element value="famma_child_perf_tall_media"/>
+				<element value="famma_child_perf_inline_styles"/>
+				<element value="famma_child_perf_style_path"/>
+				<element value="famma_child_perf_strip_scheme"/>
+				<element value="famma_child_perf_script_strategies"/>
+				<element value="famma_child_perf_style_tag"/>
+				<element value="famma_child_perf_mark_inline_styles"/>
+				<element value="famma_child_perf_inline_limit"/>
 				<element value="famma_child_account_look"/>
 				<element value="famma_child_account_look_body_class"/>
 				<element value="famma_child_enqueue_account_look"/>

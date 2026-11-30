@@ -1,5 +1,90 @@
 # Changelog — FAMMA Core
 
+## 0.3.58 — 2026-11-30 (vitesse mobile, vidéo de la fiche)
+
+Plugin seul, thème inchangé (0.2.33), aucune case. Base : famma-core 0.3.57
+(en production). Suite de l'audit performance du 29/11, volet fiche produit,
+lancé par le propriétaire le 30/11.
+
+- **Vidéo de la fiche chargée à l'approche** (`includes/product-video.php`,
+  nouveau `assets/js/product-video.js`) : le lecteur d'une vidéo téléversée
+  passe de `preload="metadata"` à `preload="none"`, la valeur d'origine
+  gardée dans `data-famma-preload`. Un petit script différé la rend au
+  lecteur quand la section arrive à moins de 1 000 px de l'écran. Mesuré le
+  30/11 : PageSpeed voyait la vidéo des chaussettes gel téléchargée EN
+  ENTIER à l'ouverture (5,2 Mo sur 6,3 Mo de la page, photos 2 à 6 de la
+  galerie servies seulement après). Sur Chrome mobile ralenti, la fiche finit
+  de charger en ~3,9 s au lieu de ~14,5 s, et ne télécharge plus rien de la
+  vidéo tant que le client ne descend pas. En descendant jusqu'à la vidéo,
+  le lecteur affiche la même première image qu'avant (capture identique au
+  pixel). Sans JavaScript, le lecteur reste utilisable : un appui sur
+  lecture charge la vidéo. Le script n'est chargé que sur les fiches qui ont
+  une vidéo téléversée ; les vidéos de plateforme (oEmbed) ne changent pas.
+
+## Thème famma-child 0.2.33 — 2026-11-30 (vitesse mobile, étapes C et D)
+
+Thème seul, plugin inchangé (0.3.57), aucune case. Base : famma-child
+0.2.32 (en production depuis le 29/11). Étapes C et D de l'audit
+performance du 29/11 (rapport Docs PVbkazBwcGRkKoQRDfX8Se), lancées par le
+propriétaire le 30/11. Aucune règle CSS ni son rang ne change : seul change
+le moment où le navigateur reçoit les fichiers. Affichage final identique,
+vérifié propriété par propriété sur 7 pages (accueil FR/AR, fiche, boutique,
+catégorie, panier, compte) à 390 et 1 280 px.
+
+- **Scripts en `defer`** (étape D, nouveau `inc/perf-loading.php`) : les
+  deux scripts de TranslatePress partout ; jQuery et jQuery Migrate sur
+  l'accueil, la boutique et les catégories. La fiche produit garde jQuery
+  bloquant : `kadence-product-cls` doit fixer la hauteur de la galerie avant
+  WooCommerce (différé, la page grandissait et le compteur de photos
+  disparaissait, mesuré le 30/11). Panier, commande et compte inchangés.
+- **Feuilles de l'accueil invisibles au premier écran** (étape C) :
+  `kadence-content`, `kadence-woocommerce` et `famma-new-look-home-extras`
+  restent à leur place dans le `<head>` mais ne bloquent plus l'affichage,
+  sauf sur les écrans d'au moins 950 px de haut, où la grille de produits se
+  voit dès l'arrivée. `famma-product-card` reste bloquante (mesure de la
+  barre de défilement par Kadence en tête de page).
+- **Petites feuilles écrites dans la page** (étape C) : polices, jetons,
+  transitions, messages, sélecteur de langue et marques, via
+  `wp_maybe_inline_styles()` de WordPress, au même endroit et dans le même
+  ordre (limite portée à 48 Ko). Les feuilles à variante RTL sont exclues.
+- **`style.css` de Kadence plus demandé** (`functions.php`) : il ne contient
+  qu'un en-tête, sans règle ; le nom `kadence-parent` reste déclaré pour les
+  feuilles qui en dépendent.
+- Banc local ralenti (3 passages) : premier affichage 4,95 s → 3,22 s, LCP
+  6,64 s → 5,84 s. Le vrai gain se mesure avec PageSpeed après mise en
+  ligne. Tests : `scripts/tests-unit/test-perf-loading.php` (43 contrôles).
+
+## Thème famma-child 0.2.32 — 2026-11-29 (vitesse mobile, étapes A et B)
+
+Thème seul, plugin inchangé (0.3.57), aucune case. Base : production
+famma-child 0.2.31 (main `399d9c3`). Étapes A et B de l'audit performance
+du 29/11 (rapport Docs PVbkazBwcGRkKoQRDfX8Se), lancées par le propriétaire
+le 29/11. Aspect final de l'accueil inchangé.
+
+- **Cartes du fond de la pile chargées dès le HTML** (étape A,
+  `inc/home-hero.php`) : les cartes 1 et 2, visibles en éventail à
+  l'ouverture, gardent leur `src` et passent en `loading=eager`,
+  `fetchpriority=low`. Elles n'attendent plus `window.load` (hero.js), qui
+  arrivait après les scripts Meta et Google. Mesure du 29/11 : la carte
+  « Chaussettes gel » devenait l'élément LCP après `load` (PageSpeed mobile :
+  LCP 6,4 s, dont 2 630 ms d'attente avant la requête). Les cartes rangées
+  hors de vue (`out`) et les autres styles de héros restent différés.
+- **Entrée de la pile sans changement de taille** (étape A,
+  `assets/css/new-look-home.css`) : `famma-nl-stack` garde la montée de
+  26 px mais plus le `scale(0.92)`. La carte avant est peinte d'emblée à sa
+  taille finale, plus grande que les cartes du fond.
+- **Texte du premier écran visible d'emblée sur téléphone** (étape B,
+  même fichier) : sous 800 px, l'intro, les avantages, le bouton et le
+  minuteur glissent en place (`famma-nl-nudge`) sans partir de
+  `opacity:0`. L'ordinateur garde le fondu `famma-nl-lift`.
+- **« AFAMM » corrigé sur l'accueil arabe** (`inc/home.php`) : avec la
+  brique « accueil animé », le « A » orange du titre est en
+  `inline-block`, donc neutre pour l'algorithme bidirectionnel ; sur la page
+  `/ar/` (droite à gauche), il passait avant « FAMM ». Constaté en
+  production le 29/11. Le nom est maintenant isolé en `dir="ltr"`
+  (`.famma-hero2__brand`), sans autre changement de dessin. Le logo de
+  l'en-tête, sans `inline-block`, s'affichait déjà correctement.
+
 ## 0.3.57 — 2026-11-28 (plan du site arabe : accueil)
 
 Plugin seul, thème inchangé, aucune case. Base : production 0.3.56

@@ -47,7 +47,9 @@
 	 * Les diapos 2 et suivantes — et les miniatures — arrivent sans `src`
 	 * (`data-src`, voir famma_child_defer_image) : elles ne disputent plus la
 	 * bande passante à l'image LCP. On les rétablit après `load`, bien avant
-	 * la première rotation, et au plus tard au premier geste.
+	 * la première rotation, et au plus tard au premier geste. Exception : les
+	 * cartes visibles derrière la première dans la pile gardent leur `src`
+	 * (famma_child_home_hero_image(), paramètre `$visible`).
 	 */
 	function hydrate() {
 		forEach.call( media.querySelectorAll( 'img[data-src]' ), function ( img ) {
