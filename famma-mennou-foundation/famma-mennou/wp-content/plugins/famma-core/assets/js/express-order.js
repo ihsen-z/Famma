@@ -484,6 +484,7 @@
 	 */
 	var earlyCheckout = fammaExpress.earlyCheckout && fammaExpress.earlyCheckout.params ? fammaExpress.earlyCheckout : null;
 	var earlyCheckoutSent = false;
+	var ga4EarlySent = false;
 
 	function earlyCheckoutId() {
 		if ( 'function' === typeof window.fammaEventId ) {
@@ -548,7 +549,14 @@
 
 	/** Envoie InitiateCheckout si le téléphone est valide et que rien n'est encore parti. */
 	function maybeEarlyCheckout() {
-		if ( ! earlyCheckout || earlyCheckoutSent || ! phoneInput || ! window.fbq ) {
+		if ( ! earlyCheckout || ! phoneInput ) {
+			return;
+		}
+		if ( ! ga4EarlySent && '' !== normalizePhone( String( phoneInput.value || '' ) ) ) {
+			// GA4 (0.3.59) : une fois par affichage, même si le Pixel Meta est absent ou bloqué.
+			ga4EarlySent = ga4( 'InitiateCheckout', earlyCheckoutParams(), '' );
+		}
+		if ( earlyCheckoutSent || ! window.fbq ) {
 			return;
 		}
 		if ( '' === normalizePhone( String( phoneInput.value || '' ) ) ) {
@@ -871,6 +879,26 @@
 	 * @param {Array}  items  Articles `[ID, quantité]` pour le relais (facultatif).
 	 * @return {boolean}
 	 */
+	/**
+	 * Même événement vers GA4, par le pont de `ga4-ecommerce.js` (famma-core 0.3.59).
+	 * Sans ce script (pas de balise GA4, visiteur interne), rien ne part.
+	 *
+	 * @param {string} name   AddToCart ou InitiateCheckout.
+	 * @param {Object} params Paramètres Meta.
+	 * @param {string} id     Identifiant stable, ou vide.
+	 * @return {boolean} Vrai si l'événement est parti.
+	 */
+	function ga4( name, params, id ) {
+		if ( 'function' !== typeof window.fammaGa4 || ! params ) {
+			return false;
+		}
+		try {
+			return true === window.fammaGa4( name, params, id );
+		} catch ( error ) {
+			return false;
+		}
+	}
+
 	function pixel( name, params, id, items ) {
 		if ( ! window.fbq || ! id || ! params ) {
 			return false;
@@ -1201,6 +1229,10 @@
 			if ( isCheckout && earlyCheckout ) {
 				// Déjà parti (ou à partir) dès le téléphone saisi : jamais au clic « Confirmer ».
 				return;
+			}
+			if ( data && false !== data.emit && data.event_id && ! emitted[ data.event_id ] && ! ( isCheckout ? checkoutEmitted() : cartEmitted() ) ) {
+				// GA4 (0.3.59) : mêmes règles que Meta, sans dépendre du Pixel ; l'identifiant du serveur évite tout doublon.
+				ga4( entry[ 0 ], data.params, data.event_id );
 			}
 			if ( ! data || false === data.emit || ! data.event_id || emitted[ data.event_id ] || ! window.fbq || ( isCheckout && checkoutEmitted() ) || ( ! isCheckout && cartEmitted() ) ) {
 				return;

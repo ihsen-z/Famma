@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       FAMMA Core
  * Description:       Core business logic for FAMMA MENNOU — custom COD order workflow, cost×3 pricing with margin tracking, Tunisia checkout rules, WhatsApp, and env-driven tracking (Meta/TikTok/GA4). Keeps customisation out of WP/WooCommerce core and the theme.
- * Version:           0.3.58
+ * Version:           0.3.59
  * Requires at least: 6.9
  * Requires PHP:      8.1
  * Author:            FAMMA
@@ -27,7 +27,7 @@ namespace Famma\Core;
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FAMMA_CORE_VERSION', '0.3.58' );
+define( 'FAMMA_CORE_VERSION', '0.3.59' );
 define( 'FAMMA_CORE_FILE', __FILE__ );
 
 require_once __DIR__ . '/includes/pages-content.php';
@@ -164,6 +164,7 @@ require_once __DIR__ . '/includes/order-emails.php';
 require_once __DIR__ . '/includes/anti-abuse.php';
 require_once __DIR__ . '/includes/checkout-lite.php';
 require_once __DIR__ . '/includes/product-video.php';
+require_once __DIR__ . '/includes/ga4-ecommerce.php';
 require_once __DIR__ . '/includes/seo.php';
 require_once __DIR__ . '/includes/seo-listing.php';
 require_once __DIR__ . '/includes/seo-admin.php';
@@ -675,6 +676,17 @@ final class Config {
 	 */
 	public function ga4_measurement_id(): string {
 		return $this->setting( 'FAMMA_GA4_MEASUREMENT_ID' );
+	}
+
+	/**
+	 * Événements de vente GA4 (view_item, add_to_cart, begin_checkout,
+	 * purchase à la commande) derrière la balise déjà posée : activé par
+	 * défaut (0.3.59, choix du propriétaire le 30/11).
+	 *
+	 * @return bool
+	 */
+	public function ga4_ecommerce(): bool {
+		return (bool) get_option( 'famma_ga4_ecommerce', true );
 	}
 
 	/**
@@ -4304,6 +4316,8 @@ function boot(): void {
 	Capi_Mirror_Settings::instance();
 	WhatsApp::instance();
 	Product_Video::instance();
+	// Audit du 30/11 : ventes dans GA4 (vue produit, panier, début de commande, achat à la commande).
+	Ga4_Ecommerce::instance();
 	Seo::instance();
 	Seo_Listing::instance();
 	// Audit SEO + GEO du 16/11 : lot 4 (livraison et marque des fiches), lot 8 (pages traduites dans le plan du site).

@@ -1,5 +1,47 @@
 # Changelog — FAMMA Core
 
+## 0.3.59 — 2026-11-30 (ventes dans Google Analytics 4)
+
+Plugin seul, thème inchangé (0.2.33). Base : famma-core 0.3.58 (en
+production). Suite de l'audit SEO + GEO, classement et GA4 du 30/11 (rapport
+Docs EgcsJWTtge8atUYuhzGmXd) : depuis le retour de la balise GA4 le 18/10,
+GA4 ne recevait que des vues de page, et son seul événement clé (`purchase`)
+restait vide. Lancé par le propriétaire le 30/11, avec deux choix : l'achat
+est compté **à la commande**, et **tout le tunnel** est mesuré.
+
+- **Nouveau module `includes/ga4-ecommerce.php`** (`Ga4_Ecommerce`) et script
+  `assets/js/ga4-ecommerce.js` (pied de page, `defer`). Il ne charge pas GA4 :
+  il ajoute des événements derrière la balise déjà posée (mu-plugin
+  `famma-google-tags.php`, ou famma-core, ou Site Kit), et seulement si l'une
+  d'elles est en file. Rien pour un visiteur interne ni sans balise.
+  - `view_item` sur la fiche produit (imprimé avec la page, compatible avec
+    le cache) ;
+  - `add_to_cart` une fois l'ajout réellement fait : mis de côté en session
+    puis émis au rendu suivant, ou par l'écouteur `added_to_cart` pour les
+    ajouts AJAX de la boutique (bouton : `data-famma-ga4-item`) ;
+  - `begin_checkout` sur la page de commande, une fois par panier et par
+    session ;
+  - `purchase` sur la page « commande reçue », mêmes conditions que
+    l'OrderPlaced navigateur (clé valide, commande passée par le site, ni
+    échouée, ni annulée, ni d'essai), une fois par commande ;
+    `transaction_id` = numéro de commande, valeur = lignes après remise, sans
+    livraison ni taxe.
+  - Identifiant d'article = règle unique de Meta (`Meta_Ids::content_id()`),
+    avec nom, prix, quantité et catégorie. Devise TND (prise en charge par GA4).
+- **Formulaire express** (`assets/js/express-order.js`) : les AddToCart et
+  InitiateCheckout envoyés à Meta partent aussi vers GA4 par le pont
+  `window.fammaGa4()`, mêmes règles et même ordre, y compris quand le Pixel
+  Meta est absent ou bloqué. Le comportement Meta ne change pas.
+- **Case « Ventes dans Google Analytics (GA4) »** dans FAMMA → Mesure, cochée
+  par défaut (`famma_ga4_ecommerce`). Filtre `famma_ga4_ecommerce_active`.
+- `Browser_Order_Placed::received_order()` devient public (même contrôle de
+  la commande pour les deux envois).
+- À savoir : GA4 compte les commandes passées, Meta les commandes livrées.
+  Les commandes refusées à la livraison restent dans le chiffre GA4.
+- Tests : `scripts/tests-unit/test-ga4-ecommerce.php` (25 contrôles),
+  `test-ga4-ecommerce.js` (8), `test-express-early-checkout.js` (19, dont 2
+  neufs et le parcours Confirmer contrôlé aussi côté GA4).
+
 ## 0.3.58 — 2026-11-30 (vitesse mobile, vidéo de la fiche)
 
 Plugin seul, thème inchangé (0.2.33), aucune case. Base : famma-core 0.3.57
