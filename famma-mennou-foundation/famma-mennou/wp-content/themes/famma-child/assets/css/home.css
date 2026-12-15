@@ -502,6 +502,53 @@
 	object-fit: contain;
 }
 
+/*
+ * Rayon avec photo : la photo prend toute la largeur de la carte.
+ *
+ * La carte garde sa taille (sa largeur vient de la piste) ; seule la marge
+ * intérieure se resserre pour laisser la place à la photo, en carré, recadrée
+ * sans déformation. Dès qu'un rayon a une photo, la piste porte `--photos`
+ * et les rayons sans photo prennent le même cadre carré, étoile ou icône au
+ * trait au centre, à leur taille : les noms restent alignés. Une piste sans
+ * aucune photo garde le rendu d'origine.
+ */
+.famma-cats__track--photos .famma-cats__card {
+	padding-block: var(--sp-2) var(--sp-4);
+	padding-inline: var(--sp-2);
+}
+
+/* Coins de la photo parallèles à ceux de la carte : rayon de la carte moins
+   le retrait. `isolation` garde le zoom dans les coins arrondis (WebKit). */
+.famma-cats__track--photos .famma-cats__media {
+	flex-shrink: 0;
+	inline-size: 100%;
+	block-size: auto;
+	aspect-ratio: 1;
+	overflow: hidden;
+	isolation: isolate;
+	border-radius: calc(var(--famma-radius) - var(--sp-2));
+	background: var(--famma-surface-media);
+}
+
+.famma-cats__media .famma-cats__photo {
+	inline-size: 100%;
+	block-size: 100%;
+	border-radius: 0;
+	object-fit: cover;
+	transition: transform var(--dur-base) var(--ease-out);
+}
+
+.famma-cats__card--photo:focus-visible .famma-cats__photo {
+	transform: scale(1.04);
+}
+
+/* Survol : souris seulement — au doigt, le zoom resterait collé après l'appui. */
+@media (hover: hover) {
+	.famma-cats__card--photo:hover .famma-cats__photo {
+		transform: scale(1.04);
+	}
+}
+
 /* Repli quand la catégorie n'a pas de vignette : le disque orange à étoile
    de la maquette, plutôt qu'un cadre vide. */
 .famma-cats__mark {
@@ -528,8 +575,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.famma-cats__card {
+	.famma-cats__card,
+	.famma-cats__photo {
 		transition: none;
+	}
+
+	.famma-cats__card--photo:hover .famma-cats__photo,
+	.famma-cats__card--photo:focus-visible .famma-cats__photo {
+		transform: none;
 	}
 }
 

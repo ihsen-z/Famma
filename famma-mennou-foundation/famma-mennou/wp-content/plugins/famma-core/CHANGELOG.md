@@ -1,5 +1,26 @@
 # Changelog — FAMMA Core
 
+## Thème famma-child 0.2.34 — 2026-12-15 (photos des rayons en grand)
+
+Thème seul, plugin inchangé (0.3.59), aucune case. Base : famma-child 0.2.33
+(en production depuis le 30/11). Demande du propriétaire : « agrandir l'image
+dans son cadre, sans réduire le cadre ».
+
+- **Photo pleine largeur** (« Parcourez nos catégories ») : quand un rayon a
+  une miniature, la carte reçoit `famma-cats__card--photo` et la photo occupe
+  toute sa largeur, en carré, recadrée sans déformation (`object-fit: cover`),
+  au lieu du médaillon de 52 px. La carte garde sa largeur et s'allonge en
+  hauteur ; seule sa marge intérieure se resserre. Léger zoom au survol,
+  coupé si « réduire les animations ».
+- **Image nette sans surpoids** : nouvelle `famma_child_home_cat_photo()`,
+  taille `medium` (jamais recadrée par WordPress) au lieu de `thumbnail` (150 px, floue en
+  grand) et `sizes="(min-width: 1240px) 170px, (min-width: 800px) calc(16.67vw - 40px), calc(33.33vw - 40px)"` : le navigateur prend
+  dans le `srcset` l'image juste assez grande. Chargement différé.
+- **Repli** : un rayon sans photo — ou dont la pièce jointe a été supprimée,
+  qui laissait auparavant un cadre vide — garde l'étoile ou l'icône au trait.
+- `phpcs.xml.dist` : nouvelle fonction ajoutée à la liste du faux positif
+  PHPCompatibility « fam ».
+
 ## 0.3.59 — 2026-11-30 (ventes dans Google Analytics 4)
 
 Plugin seul, thème inchangé (0.2.33). Base : famma-core 0.3.58 (en
