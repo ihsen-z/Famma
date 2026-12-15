@@ -257,6 +257,7 @@
 				<element value="famma_child_home_editorial_parts"/>
 				<element value="famma_child_home_show_band"/>
 				<element value="famma_child_home_cat_icon"/>
+				<element value="famma_child_home_cat_photo"/>
 				<element value="famma_child_enqueue_home_extras"/>
 				<element value="famma_child_new_look_mobile_account"/>
 				<element value="famma_child_enqueue_new_look"/>

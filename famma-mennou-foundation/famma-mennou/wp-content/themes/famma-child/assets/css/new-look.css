@@ -705,6 +705,20 @@ body.famma-nl-home-polish .famma-cats__name {
 	line-height: 1.35;
 }
 
+/* Rayons avec photo : la photo remplit la largeur de la carte au lieu du
+   médaillon de 52 px (voir home.css, piste `--photos`). La carte ne rétrécit
+   pas : elle s'allonge pour loger la photo carrée. */
+body.famma-nl-home-polish .famma-cats__track--photos .famma-cats__card {
+	padding-block: 6px var(--sp-3);
+	padding-inline: 6px;
+}
+
+body.famma-nl-home-polish .famma-cats__track--photos .famma-cats__media {
+	inline-size: 100%;
+	block-size: auto;
+	border-radius: calc(var(--famma-radius) - 6px);
+}
+
 @media (min-width: 800px) {
 	body.famma-nl-home-polish .famma-cats__track {
 		grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -713,6 +727,15 @@ body.famma-nl-home-polish .famma-cats__name {
 
 	body.famma-nl-home-polish .famma-cats__card {
 		padding: 20px 10px;
+	}
+
+	body.famma-nl-home-polish .famma-cats__track--photos .famma-cats__card {
+		padding-block: var(--sp-2) var(--sp-4);
+		padding-inline: var(--sp-2);
+	}
+
+	body.famma-nl-home-polish .famma-cats__track--photos .famma-cats__media {
+		border-radius: calc(var(--famma-radius) - var(--sp-2));
 	}
 
 	body.famma-nl-home-polish .famma-cats__name {

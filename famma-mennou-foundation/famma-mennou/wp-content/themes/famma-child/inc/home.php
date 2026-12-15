@@ -324,6 +324,38 @@ function famma_child_home_hero(): void {
 }
 
 /**
+ * Photo d'un rayon, en grand dans sa carte.
+ *
+ * La photo occupe toute la largeur de la carte (≈ 170 px sur bureau, ≈ 30 %
+ * de l'écran sur téléphone) : la taille `thumbnail` (150 px) serait floue sur
+ * un écran Retina. On demande donc `medium` — jamais recadrée par WordPress,
+ * contrairement à `woocommerce_thumbnail` qui suit le réglage de recadrage de
+ * WooCommerce ; la photo du rayon est carrée et le CSS la recadre de toute
+ * façon (`object-fit: cover`). Le `sizes` dit la vraie largeur affichée
+ * (carte moins ses marges, 3 colonnes sur téléphone, 6 au-delà de 800 px) :
+ * le navigateur choisit dans le `srcset` l'image juste assez grande — la
+ * 300 px sur un iPhone, au lieu de la 600 px qu'annoncerait `30vw`. Section
+ * sous la ligne de flottaison : chargement différé, sans priorité haute.
+ * `alt` vide : le nom du rayon est écrit juste sous la photo.
+ *
+ * @param int $thumb_id Identifiant de la pièce jointe (miniature du rayon).
+ * @return string Balise <img>, ou chaîne vide si la pièce jointe n'existe plus.
+ */
+function famma_child_home_cat_photo( int $thumb_id ): string {
+	return wp_get_attachment_image(
+		$thumb_id,
+		'medium',
+		false,
+		array(
+			'alt'     => '',
+			'class'   => 'famma-cats__photo',
+			'sizes'   => '(min-width: 1240px) 170px, (min-width: 800px) calc(16.67vw - 40px), calc(33.33vw - 40px)',
+			'loading' => 'lazy',
+		)
+	);
+}
+
+/**
  * Carrousel des rayons du catalogue.
  *
  * Source : `famma_child_product_categories()`, la meme que la colonne de
@@ -366,19 +398,33 @@ function famma_child_home_categories(): void {
 				<span class="screen-reader-text"><?php esc_html_e( 'Catégories précédentes', 'famma-child' ); ?></span>
 			</button>
 
-			<ul class="famma-cats__track" data-famma-carousel-track>
+			<?php
+			/*
+			 * Photos calculées avant la piste : si au moins un rayon en a une, la
+			 * piste le dit (`--photos`) et les rayons sans photo prennent le même
+			 * cadre carré, étoile au centre — sinon leurs noms ne seraient pas à
+			 * la même hauteur que ceux des rayons voisins.
+			 */
+			$famma_photos = array();
+			foreach ( $terms as $term ) {
+				$thumb_id                       = (int) get_term_meta( $term->term_id, 'thumbnail_id', true );
+				$famma_photos[ $term->term_id ] = $thumb_id > 0 ? famma_child_home_cat_photo( $thumb_id ) : '';
+			}
+			$famma_track_class = array() !== array_filter( $famma_photos ) ? 'famma-cats__track famma-cats__track--photos' : 'famma-cats__track';
+			?>
+			<ul class="<?php echo esc_attr( $famma_track_class ); ?>" data-famma-carousel-track>
 				<?php
 				foreach ( $terms as $term ) :
-					$thumb_id = (int) get_term_meta( $term->term_id, 'thumbnail_id', true );
+					$famma_photo = $famma_photos[ $term->term_id ];
 					?>
 					<li class="famma-cats__item">
-						<a class="famma-cats__card" href="<?php echo esc_url( famma_child_product_category_url( $term->slug ) ); ?>">
+						<a class="<?php echo esc_attr( '' !== $famma_photo ? 'famma-cats__card famma-cats__card--photo' : 'famma-cats__card' ); ?>" href="<?php echo esc_url( famma_child_product_category_url( $term->slug ) ); ?>">
 							<span class="famma-cats__media">
 								<?php
-								$famma_icon = $thumb_id ? '' : famma_child_home_cat_icon( (int) $term->term_id );
-								if ( $thumb_id ) :
+								$famma_icon = '' !== $famma_photo ? '' : famma_child_home_cat_icon( (int) $term->term_id );
+								if ( '' !== $famma_photo ) :
 									?>
-									<?php echo wp_get_attachment_image( $thumb_id, 'thumbnail', false, array( 'alt' => '' ) ); ?>
+									<?php echo $famma_photo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- balise <img> construite et échappée par wp_get_attachment_image(). ?>
 								<?php elseif ( '' !== $famma_icon ) : ?>
 									<span class="famma-cats__mark famma-cats__mark--icon" aria-hidden="true"><?php echo $famma_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG constant de famma-core, filtré par wp_kses. ?></span>
 								<?php else : ?>
